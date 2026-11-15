@@ -5,7 +5,7 @@
 
 ## To-do
 
-- [ ] research selected algorithms, consider changing if it's not suitable or difficult to implement.  
+- [x] research selected algorithms, consider changing if it's not suitable or difficult to implement.  
 - [ ] use cases (min 5 use cases), analyse the whole picture of this project, what to do, how to do, microservice. business process. (min 8 classes) class's attributes... (min 5 business rules) methods can cai dat tuong ung class. seperate the responsibility of each class (like in-output interface vs business processing class) comply with the system barrier.  
 - [ ] uml(min 10 classes) sync with the codebase. design and setup right (inherit, implement, aggregation, composition, depend).
 - [ ] draw sequence diagram? activity diagram (min 2 diagrams) **khop voi thu tu goi ham thuc te** khi execute. 
@@ -25,5 +25,6 @@
 ## change-log
 
 - 9/11/2026: đọc yêu cầu, tạo ra to-do list cần phải làm. maybe trong tuần sẽ tìm hiểu về các graph-algorithm và tiến hành code thử các thuật toán trước.
+- 15/11/2026: chọn dfs, bfs, dijkstra, A*, ford-fulkerson, welsh-powell.
 
  
