@@ -2,11 +2,12 @@
 
 - Trực quan hóa tìm đường và luồng đồ thị.
 - Need a overview of ts. decide which graph algorithms should i do a visualization. maybe dijkstra, ford-bellman, A*, DFS, BFS, ford-fulkerson.
+- gõ bằng [Scratch](https://github.com/erictli/scratch): open-source markdown note.
 
 ## To-do
 
 - [x] research selected algorithms, consider changing if it's not suitable or difficult to implement.
-- [ ] use cases (min 5 use cases), analyse the whole picture of this project, what to do, how to do, microservice. business process. (min 8 classes) class's attributes... (min 5 business rules) methods can cai dat tuong ung class. seperate the responsibility of each class (like in-output interface vs business processing class) comply with the system barrier.
+- [x] use cases (min 5 use cases), analyse the whole picture of this project, what to do, how to do, microservice. business process. (min 8 classes) class's attributes... (min 5 business rules) methods can cai dat tuong ung class. seperate the responsibility of each class (like in-output interface vs business processing class) comply with the system barrier.
 - [ ] uml(min 10 classes) sync with the codebase. design and setup right (inherit, implement, aggregation, composition, depend).
 - [ ] draw sequence diagram? activity diagram (min 2 diagrams) **khop voi thu tu goi ham thuc te** khi execute.
 - [ ] design kiến trúc phân tầng kiểu tách bạch trách nhiệm của từng khối maybe UI - nghiệp vụ - kho dữ liệu.... (min 3 tầng) khớp với code.
@@ -53,5 +54,24 @@ quy tắc nghiệp vụ:
   4. tiến lùi không được vượt quá bước đầu, cuối
   5. mỗi bước chạy có chỉ số dòng hợp lệ trong mã giả của thuật toán.
   6. tệp đọc được và có đủ trường dữ liệu cần thiết
+  7. Dijkstra không chạy khi đồ thị có cạnh trọng số âm
+
+
+| stt | lớp                     | thuộc tính chính                                                                                                                                                                      |
+| --- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Đồ thị                  | tên, có hướng, có trọng số (cả hai cố định lúc tạo), danh sách đỉnh, danh sách cạnh                                                                                                   |
+| 2   | Đỉnh                    | nhãn, vị trí X,Y                                                                                                                                                                      |
+| 3   | Cạnh                    | đỉnh đầu, đỉnh cuối, trọng số                                                                                                                                                         |
+| 4   | Thuật toán              | tên, mã giả, cần đỉnh đích                                                                                                                                                            |
+| 5   | Mã giả                  | danh sách dòng                                                                                                                                                                        |
+| 6   | trạng thái đỉnh         | chưa xét, đang chờ, đang xét, đã xong, thuộc đường đi                                                                                                                                 |
+| 7   | bước                    | số thứ tự, trạng thái từng đỉnh (theo nhãn), ghi chú đỉnh (theo nhãn), cạnh nổi bật (cặp nhãn), tên cấu trúc, nội dung cấu trúc (danh sách chuỗi), chỉ số dòng mã giả, câu giải thích |
+| 8   | phiên chạy              | đồ thị, thuật toán, tham số chạy, danh sách bước, bước hiện tại, trạng thái phiên (enum), tốc độ, kết quả                                                                             |
+| 9   | Kết quả chạy (abstract) | none                                                                                                                                                                                  |
+| 9a  | Kết quả duyệt           | thứ tự duyệt                                                                                                                                                                          |
+| 9b  | Kết quả đường đi        | đường đi, tổng trọng số, tìm thấy hay không                                                                                                                                           |
+| 10  | Tham số chạy            | đỉnh nguồn, đỉnh đích (có thể rỗng)                                                                                                                                                   |
+| 11  | Cấu hình                | thư mục dữ liệu, tốc độ mặc định                                                                                                                                                      |
+
 
  
