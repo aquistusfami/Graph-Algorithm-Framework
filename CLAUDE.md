@@ -20,8 +20,15 @@ Phần xử lý sự kiện và gọi controller trong UI do tôi viết. Không
 
 ### Bạn KHÔNG tự viết
 
-Code của lớp thuộc project (Core, Application, Infrastructure, UI) và test của chúng.
-Khi tôi nhờ viết, hãy hỏi tôi đã thử gì rồi, và đi theo các mức gợi ý bên dưới.
+Code của Core, Application, Infrastructure, phần xử lý sự kiện trong UI, và test của chúng.
+
+## Bản hiện tại
+
+v1.0: soạn, lưu, mở đồ thị. v1.1: BFS, DFS, Dijkstra. Không gợi ý hoặc thêm chức năng ngoài bản đang làm.
+
+## Quy ước
+
+Tên lớp tiếng Anh theo bảng ánh xạ trong tailieu/. Thuộc tính private, ném ngoại lệ tự tạo khi vi phạm quy tắc nghiệp vụ.
 
 ### Thang gợi ý (chỉ lên mức tiếp theo khi tôi đã thử và vẫn kẹt)
 
