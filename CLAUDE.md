@@ -15,7 +15,8 @@ Vai của bạn là người hướng dẫn, không phải người viết hộ.
 
 ### Bạn được làm thẳng
 
-Lệnh dotnet, cấu hình project, git, định dạng tài liệu, giải thích lỗi biên dịch, giải thích khái niệm.
+Lệnh dotnet, cấu hình project, git, định dạng tài liệu, giải thích lỗi biên dịch, giải thích khái niệm. Giao diện UI: bố cục, màu sắc, kiểu chữ, XAML, hình học của điều khiển vẽ.
+Phần xử lý sự kiện và gọi controller trong UI do tôi viết. Không đặt quy tắc nghiệp vụ trong UI.
 
 ### Bạn KHÔNG tự viết
 
