@@ -3,6 +3,7 @@
 - Trực quan hóa tìm đường và luồng đồ thị.
 - Need a overview of ts. decide which graph algorithms should i do a visualization. maybe dijkstra, ford-bellman, A*, DFS, BFS, ford-fulkerson.
 - gõ bằng [Scratch](https://github.com/erictli/scratch): open-source markdown note.
+- xây dựng project theo lặp tăng trưởng nên trong giai đoạn đầu này chỉ xuất phát với 3 thuật toán chính là DFS, BFS, dijkstra
 
 ## To-do
 
@@ -50,7 +51,7 @@ quy tắc nghiệp vụ:
 - phiên chạy, thuật toán, lưu trữ:
   1. chỉ lưu khi có ít nhất 1 đỉnh
   2. đỉnh nguồn và đích phải thuộc đồ thị (đích nếu thuật toán cần)
-  3. đang có phiên chạy thì không được soạn đồ thị 
+  3. đang có phiên chạy thì không được soạn đồ thị
   4. tiến lùi không được vượt quá bước đầu, cuối
   5. mỗi bước chạy có chỉ số dòng hợp lệ trong mã giả của thuật toán.
   6. tệp đọc được và có đủ trường dữ liệu cần thiết
@@ -74,4 +75,34 @@ quy tắc nghiệp vụ:
 | 11  | Cấu hình                | thư mục dữ liệu, tốc độ mặc định                                                                                                                                                      |
 
 
- 
+- 24/11/2026: tách trách nhiệm: lớp biên, lớp điều khiển, lớp thực thể
+
+
+| stt | nhóm    | lớp                        | trách nhiệm                                                                                                                                            | use case |
+| --- | ------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| 1   | biên    | soạn đồ thị                | nhận thao tác soạn, hiển thị đồ thị đang soạn                                                                                                          | 1        |
+| 2   | biên    | lưu đồ thị                 | nhận tên tệp, xác nhận ghi đè, báo kết quả lưu                                                                                                         | 2        |
+| 3   | biên    | mở đồ thị                  | nhận tệp được chọn, xác nhận thay đồ thị, báo lỗi tệp                                                                                                  | 3        |
+| 4   | biên    | chọn thuật toán            | hiển thị danh sách thuật toán và tham số cần nhập, nhận thuật toán, đỉnh nguồn, đỉnh đích, báo lỗi đầu vào                                             | 4        |
+| 5   | biên    | chạy thuật toán            | hiển thị đồ thị khi chạy và kết quả cuối                                                                                                               | 5        |
+| 6   | biên    | điều khiển phiên chạy      | nhận lệnh tới, lùi, tự chạy, tạm dừng, dừng, tốc độ                                                                                                    | 6        |
+| 7   | biên    | xem trạng thái             | hiển thị bảng trạng thái, mã giả, câu giải thích                                                                                                       | 7        |
+| 8   | control | Điều khiển soạn đồ thị     | tạo đồ thị mới, thêm đỉnh, thêm cạnh, di chuyển đỉnh, xóa đỉnh, xóa cạnh, đặt trọng số, kiểm tra có phiên đang chạy, theo dõi đã sửa chưa lưu          | 1        |
+| 9   | control | Điều khiển lưu đồ thị      | đồ thị có rỗng?, kiểm tra đồ thị có thể lưu, ghi đồ thị ra tệp                                                                                         | 2        |
+| 10  | control | Điều khiển mở đồ thị       | đọc tệp,kiểm tra tệp hợp lệ?, thay đồ thị hiện tại                                                                                                     | 3        |
+| 11  | control | Điều khiển chọn thuật toán | lấy danh sách thuật toán, dựng tham số chạy, thuật toán kiểm tra đầu vào?                                                                              | 4        |
+| 12  | control | Điều khiển chạy thuật toán | tạo phiên chạy, lấy kết quả                                                                                                                            | 5        |
+| 13  | control | Điều khiển phiên chạy      | tới, lùi, tự chạy, tạm dừng, dừng, đổi tốc độ                                                                                                          | 6        |
+| 14  | control | Điều khiển xem trạng thái  | lấy bước hiện tại, lấy mã giả                                                                                                                          | 7        |
+| 15  | entity  | đồ thị                     | thêm, xóa đỉnh, thêm, xóa cạnh, tạo nhãn mới, kiểm tra các quy tắc nv về đồ thị, cho biết đồ thị rỗng                                                  | 1,2,3    |
+| 16  | entity  | đỉnh                       | cho biết nhãn, vị trí                                                                                                                                  | 1        |
+| 17  | entity  | cạnh                       | cho biết 2 đỉnh, trọng số, kiểm tra trọng số hữu hạn                                                                                                   | 1        |
+| 18  | entity  | thuật toán                 | kiểm tra đầu vào, sinh các bước, tạo kết quả, cung cấp mã giả, cho biết có cần đỉnh đích                                                               | 4,5      |
+| 19  | entity  | mã giả                     | cho biết dòng theo chỉ số , kiểm tra chỉ số hợp lệ                                                                                                     | 7        |
+| 20  | entity  | bước                       | cho biết trạng thái đỉnh, cạnh nổi bật, cấu trúc đang dùng, dòng mã giả, câu giải thích                                                                | 5,7      |
+| 21  | entity  | phiên chạy                 | tạo từ thuật toán, tới, lùi , cho biết bước hiện tại, kiểm tra giới hạn tới lùi, cho biết đang chạy, đổi trạng thái (chạy, tạm dừng, dừng), đặt tốc độ | 5,6      |
+| 22  | entity  | kết quả chạy               | cho biết kết quả, tóm tắt                                                                                                                              | 5        |
+| 23  | entity  | tham số chạy               | cho biết đỉnh nguồn, đích                                                                                                                              | 4        |
+
+
+build theo phân tầng: Application, Core,Infrastructure, UI, Tests.
