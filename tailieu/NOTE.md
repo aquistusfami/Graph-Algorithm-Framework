@@ -52,10 +52,14 @@ quy tắc nghiệp vụ:
   1. chỉ lưu khi có ít nhất 1 đỉnh
   2. đỉnh nguồn và đích phải thuộc đồ thị (đích nếu thuật toán cần)
   3. đang có phiên chạy thì không được soạn đồ thị
-  4. tiến lùi không được vượt quá bước đầu, cuối
-  5. mỗi bước chạy có chỉ số dòng hợp lệ trong mã giả của thuật toán.
+  4. vị trí phiên chạy từ mốc 0 đến n: ở 0 không lùi được, ở n không tiến được; tiến từ 0 thực thi bước 1, lùi từ 1 hoàn tác bước 1 về mốc 0
+  5. mỗi bước từ 1 đến n có chỉ số dòng hợp lệ trong mã giả của thuật toán; mốc 0 không có dòng mã giả
   6. tệp đọc được và có đủ trường dữ liệu cần thiết
   7. Dijkstra không chạy khi đồ thị có cạnh trọng số âm
+- Cấu hình:
+  1. thiếu tệp cấu hình thì dùng giá trị mặc định
+  2. tệp sai cú pháp thì dùng giá trị mặc định và thông báo
+  3. một giá trị sai thì đặt giá trị đó về mặc định và thông báo kèm tên khóa
 
 
 | stt | lớp                     | thuộc tính chính                                                                                                                                                                      |
@@ -66,13 +70,13 @@ quy tắc nghiệp vụ:
 | 4   | Thuật toán              | tên, mã giả, cần đỉnh đích                                                                                                                                                            |
 | 5   | Mã giả                  | danh sách dòng                                                                                                                                                                        |
 | 6   | trạng thái đỉnh         | chưa xét, đang chờ, đang xét, đã xong, thuộc đường đi                                                                                                                                 |
-| 7   | bước                    | số thứ tự, trạng thái từng đỉnh (theo nhãn), ghi chú đỉnh (theo nhãn), cạnh nổi bật (cặp nhãn), tên cấu trúc, nội dung cấu trúc (danh sách chuỗi), chỉ số dòng mã giả, câu giải thích |
-| 8   | phiên chạy              | đồ thị, thuật toán, tham số chạy, danh sách bước, bước hiện tại, trạng thái phiên (enum), tốc độ, kết quả                                                                             |
+| 7   | bước                    | số thứ tự, chỉ số dòng mã giả, câu giải thích, danh sách thay đổi (trạng thái đỉnh, ghi chú đỉnh, cạnh nổi bật: lưu giá trị trước/sau nếu đổi; nội dung cấu trúc: thao tác chèn/xóa, vị trí, phần tử) |
+| 8   | phiên chạy              | đồ thị, thuật toán, tham số chạy, danh sách bước, vị trí hiện tại (0..n, với n là số bước), trạng thái chạy, trạng thái phiên (enum), tốc độ, kết quả |
 | 9   | Kết quả chạy (abstract) | none                                                                                                                                                                                  |
 | 9a  | Kết quả duyệt           | thứ tự duyệt                                                                                                                                                                          |
 | 9b  | Kết quả đường đi        | đường đi, tổng trọng số, tìm thấy hay không                                                                                                                                           |
 | 10  | Tham số chạy            | đỉnh nguồn, đỉnh đích (có thể rỗng)                                                                                                                                                   |
-| 11  | Cấu hình                | thư mục dữ liệu, tốc độ mặc định                                                                                                                                                      |
+| 11  | trạng thái chạy         | trạng thái từng đỉnh (theo nhãn), ghi chú đỉnh (theo nhãn), cạnh nổi bật (cặp nhãn), tên cấu trúc, nội dung cấu trúc (danh sách chuỗi) |
 
 
 - 24/11/2026: tách trách nhiệm: lớp biên, lớp điều khiển, lớp thực thể
@@ -93,16 +97,29 @@ quy tắc nghiệp vụ:
 | 11  | control | Điều khiển chọn thuật toán | lấy danh sách thuật toán, dựng tham số chạy, thuật toán kiểm tra đầu vào?                                                                              | 4        |
 | 12  | control | Điều khiển chạy thuật toán | tạo phiên chạy, lấy kết quả                                                                                                                            | 5        |
 | 13  | control | Điều khiển phiên chạy      | tới, lùi, tự chạy, tạm dừng, dừng, đổi tốc độ                                                                                                          | 6        |
-| 14  | control | Điều khiển xem trạng thái  | lấy bước hiện tại, lấy mã giả                                                                                                                          | 7        |
+| 14  | control | Điều khiển xem trạng thái  | đọc Trạng thái chạy và mã giả ở mọi vị trí. Nếu vị trí > 0, lấy dòng tô sáng và câu giải thích từ Bước tương ứng. Ở mốc 0, không tô dòng nào và hiện “Chưa bắt đầu” | 7        |
 | 15  | entity  | đồ thị                     | thêm, xóa đỉnh, thêm, xóa cạnh, tạo nhãn mới, kiểm tra các quy tắc nv về đồ thị, cho biết đồ thị rỗng                                                  | 1,2,3    |
 | 16  | entity  | đỉnh                       | cho biết nhãn, vị trí                                                                                                                                  | 1        |
 | 17  | entity  | cạnh                       | cho biết 2 đỉnh, trọng số, kiểm tra trọng số hữu hạn                                                                                                   | 1        |
-| 18  | entity  | thuật toán                 | kiểm tra đầu vào, sinh các bước, tạo kết quả, cung cấp mã giả, cho biết có cần đỉnh đích                                                               | 4,5      |
+| 18  | entity  | thuật toán                 | BFS, DFS và Dijkstra hiện thực `IAlgorithm`. Phiên chạy dùng `IAlgorithm` để kiểm tra đầu vào và chạy thuật toán. Mỗi lần chạy trả về danh sách Bước và một Kết quả chạy. Thuật toán cung cấp mã giả và cho biết có cần đỉnh đích | 4,5      |
 | 19  | entity  | mã giả                     | cho biết dòng theo chỉ số , kiểm tra chỉ số hợp lệ                                                                                                     | 7        |
-| 20  | entity  | bước                       | cho biết trạng thái đỉnh, cạnh nổi bật, cấu trúc đang dùng, dòng mã giả, câu giải thích                                                                | 5,7      |
-| 21  | entity  | phiên chạy                 | tạo từ thuật toán, tới, lùi , cho biết bước hiện tại, kiểm tra giới hạn tới lùi, cho biết đang chạy, đổi trạng thái (chạy, tạm dừng, dừng), đặt tốc độ | 5,6      |
+| 20  | entity  | bước                       | Command: Execute() áp dụng các thay đổi theo thứ tự lên trạng thái chạy, Undo() đảo theo thứ tự ngược; cho biết dòng mã giả, câu giải thích | 5,7      |
+| 21  | entity  | phiên chạy                 | tạo từ thuật toán, tạo trạng thái chạy ở mốc 0, tới (Execute bước kế), lùi (Undo bước hiện tại), cho biết vị trí hiện tại và Bước tương ứng nếu vị trí > 0, kiểm tra giới hạn tới lùi, cho biết đang chạy, đổi trạng thái (chạy, tạm dừng, dừng), đặt tốc độ | 5,6      |
 | 22  | entity  | kết quả chạy               | cho biết kết quả, tóm tắt                                                                                                                              | 5        |
 | 23  | entity  | tham số chạy               | cho biết đỉnh nguồn, đích                                                                                                                              | 4        |
+| 24  | infra   | cấu hình                   | đọc tệp 1 lần khi khởi động, kiểm tra giá trị hợp lệ, trả về cấu hình kèm danh sách cảnh báo; thư mục dữ liệu chỉ lớp lưu JSON dùng, tốc độ mặc định (số) truyền cho điều khiển chạy thuật toán | 2,3,5    |
+| 25  | entity  | trạng thái chạy            | receiver của bước, do phiên chạy sở hữu (composition): giữ trạng thái và ghi chú theo đỉnh, cạnh nổi bật, tên cấu trúc, nội dung cấu trúc; nhận thay đổi từ bước, cung cấp trạng thái hiện tại chỉ để đọc | 5,7      |
 
 
 build theo phân tầng: Application, Core,Infrastructure, UI, Tests.
+
+- 24/11/2026: chia phiên bản theo use case:
+  - v1.0: use case 1, 2, 3 (soạn, lưu, mở đồ thị)
+  - v1.1: use case 4, 5, 6, 7 với BFS, DFS, Dijkstra (3 thuật toán nền tảng, mở rộng thêm dần ở bản sau)
+
+- 26/11/2026: bước dùng Command pattern thay cho ảnh chụp trạng thái:
+  - cả bước là 1 command, receiver là trạng thái chạy do phiên chạy sở hữu
+  - bước chỉ lưu phần thay đổi; nội dung cấu trúc dùng chung thao tác chèn/xóa tại vị trí i cho cả hàng đợi, ngăn xếp, hàng đợi ưu tiên (thuật toán vẫn dùng cấu trúc thật riêng)
+  - mốc 0 do phiên chạy tạo: mọi đỉnh chưa xét, danh sách rỗng, chưa có ghi chú, cạnh nổi bật, dòng mã giả; UI hiện đồ thị không có ký hiệu đang xét nào
+  - thuật toán chạy thật và ghi lại thay đổi thành các bước
+  - đánh đổi: tốn ít bộ nhớ hơn; Undo() phải khôi phục đúng giá trị và thứ tự; nhảy tới bước xa phải đi qua các bước giữa
