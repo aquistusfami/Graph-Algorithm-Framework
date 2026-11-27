@@ -1,0 +1,286 @@
+@startuml class_diagram
+
+class Graph 
+{
+
+}
+class Vertex 
+{
+
+}
+class Edge
+{
+
+}
+
+class GraphEditorController
+{
+
+}
+
+class SaveGraphController
+{
+  - storage: IGraphStorage
+  + Save(graph: Graph, path: string): void
+}
+
+class OpenGraphController
+{
+  - storage: IGraphStorage
+  + Open(path: string): Graph
+}
+
+class AppConfiguration
+{
+
+}
+
+interface IGraphAlgorithm {
+  +Name: string
+  +RequiresTarget: bool
+  +Pseudocode: Pseudocode
+  +ValidateInput(graph: Graph, parameters: RunParameters): void
+  +Run(graph: Graph, parameters: RunParameters): AlgorithmRunOutcome
+}
+
+class AlgorithmRunOutcome 
+{
+  + Steps: IReadOnlyList<IStepCommand> 
+  + Result: RunResult
+}
+
+class BfsAlgorithm
+{
+
+}
+
+class DfsAlgorithm
+{
+
+}
+
+class DijkstraAlgorithm
+{
+
+}
+
+class Pseudocode
+{
+
+}
+
+class RunParameters
+{
+
+}
+
+class RunSession 
+{
+  - graph: Graph
+  - algorithm: IGraphAlgorithm
+  - parameters: RunParameters
+  - steps: IReadOnlyList<IStepCommand>
+  - runState: RunState
+  - position: int
+  - status: RunSessionStatus
+  - speed: double
+  - result: RunResult
+  + RunState: RunState {readOnly}
+  + Status: RunSessionStatus {readOnly}
+  + Result: RunResult {readOnly}
+  + Position: int
+  + Next(): void
+  + Previous(): void
+  + CanNext(): bool
+  + CanPrevious(): bool
+  + GetCurrentStep(): IStepCommand?
+  + Start(): void
+  + Pause(): void
+  + Stop(): void
+  + SetSpeed(speed: double): void
+}
+
+class RunState 
+{
+  - vertexStatuses: Dictionary<string, VertexStatus>
+  - vertexNotes: Dictionary<string, string>
+  {field} - highlightedEdge: (from: string, to: string)?
+  - structureName: string
+  - structureContents: List<string>
+
+  + VertexStatuses: IReadOnlyDictionary<string, VertexStatus>
+  + VertexNotes: IReadOnlyDictionary<string, string>
+  {field} + HighlightedEdge: (from: string, to: string)? 
+  + StructureName: string
+  + StructureContents: IReadOnlyList<string> 
+
+  ~SetStructureName(name: string): void
+  ~SetVertexStatus(label: string, status: VertexStatus): void
+  ~SetVertexNote(label: string, note: string?): void
+  ~SetHighlightedEdge(edge: (string, string)?): void
+  ~InsertItem(index: int, item: string): void
+  ~RemoveItemAt(index: int): void
+}
+
+interface IStepCommand {
+  + Number: int
+  + PseudocodeLineIndex: int
+  + Explanation: string
+  + Execute(state: RunState): void
+  + Undo(state: RunState): void
+}
+
+class Step 
+{
+  - changes: IReadOnlyList<StepChange>
+  + Number: int
+  + PseudocodeLineIndex: int
+  + Explanation: string
+  + Execute(state: RunState): void
+  + Undo(state: RunState): void
+}
+
+abstract class RunResult
+{
+
+}
+
+class TraversalResult
+{
+
+}
+
+class PathResult
+{
+
+}
+
+enum VertexStatus
+{
+
+}
+
+enum RunSessionStatus
+{
+
+}
+
+class AlgorithmSelectionController
+{
+
+}
+
+class AlgorithmRunController
+{
+
+}
+
+class RunSessionController
+{
+  
+}
+
+class RunStateController
+{
+
+}
+
+abstract class StepChange {
+  {abstract} ~Apply(state: RunState): void
+  {abstract} ~Undo(state: RunState): void
+}
+
+class VertexStatusChange 
+{
+  - label: string
+  - before: VertexStatus
+  - after: VertexStatus
+  ~ Apply(state: RunState): void
+  ~ Undo(state: RunState): void
+}
+
+class VertexNoteChange
+{
+  - label: string
+  - before: string?
+  - after: string?
+  ~ Apply(state: RunState): void
+  ~ Undo(state: RunState): void
+}
+
+class HighlightedEdgeChange
+{
+  {field} - before: (from: string, to: string)?
+  {field} - after: (from: string, to: string)?
+  ~ Apply(state: RunState): void
+  ~ Undo(state: RunState): void
+}
+
+class StructureItemChange
+{
+  - operation: StructureOperation
+  - index: int
+  - item: string
+  ~ Apply(state: RunState): void
+  ~ Undo(state: RunState): void
+}
+
+class StructureNameChange 
+{
+  - before: string
+  - after: string
+  ~ Apply(state: RunState): void
+  ~ Undo(state: RunState): void
+}
+
+enum StructureOperation
+{
+  Insert
+  Remove
+}
+
+interface IGraphStorage {
+  + Save(graph: Graph, path: string): void
+  + Load(path: string): Graph
+}
+
+class JsonGraphStorage
+{
+
+}
+
+BfsAlgorithm ..|> IGraphAlgorithm
+DfsAlgorithm ..|> IGraphAlgorithm
+DijkstraAlgorithm ..|> IGraphAlgorithm
+
+TraversalResult --|> RunResult
+PathResult --|> RunResult
+
+RunSession --> Graph
+RunSession --> RunParameters
+RunSession --> RunResult
+RunSession --> "1" IGraphAlgorithm : algorithm
+RunSession *-- "1" RunState
+AlgorithmSelectionController o-- "0..*" IGraphAlgorithm
+Graph *-- "0..*" Vertex
+Graph *-- "0..*" Edge
+Edge --> "1" Vertex : from
+Edge --> "1" Vertex : to
+
+IStepCommand ..> RunState
+
+Step ..|> IStepCommand
+RunSession *-- "0..*" IStepCommand : steps
+Step *-- "0..*" StepChange : changes
+StepChange ..> RunState
+
+VertexNoteChange --|> StepChange
+VertexStatusChange --|> StepChange
+HighlightedEdgeChange --|> StepChange
+StructureItemChange --|> StepChange
+StructureNameChange --|> StepChange
+
+JsonGraphStorage ..|> IGraphStorage
+SaveGraphController --> IGraphStorage
+OpenGraphController --> IGraphStorage
+@enduml
