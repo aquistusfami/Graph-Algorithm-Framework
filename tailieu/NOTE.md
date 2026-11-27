@@ -101,7 +101,7 @@ quy tắc nghiệp vụ:
 | 15  | entity  | đồ thị                     | thêm, xóa đỉnh, thêm, xóa cạnh, tạo nhãn mới, kiểm tra các quy tắc nv về đồ thị, cho biết đồ thị rỗng                                                  | 1,2,3    |
 | 16  | entity  | đỉnh                       | cho biết nhãn, vị trí                                                                                                                                  | 1        |
 | 17  | entity  | cạnh                       | cho biết 2 đỉnh, trọng số, kiểm tra trọng số hữu hạn                                                                                                   | 1        |
-| 18  | entity  | thuật toán                 | BFS, DFS và Dijkstra hiện thực `IAlgorithm`. Phiên chạy dùng `IAlgorithm` để kiểm tra đầu vào và chạy thuật toán. Mỗi lần chạy trả về danh sách Bước và một Kết quả chạy. Thuật toán cung cấp mã giả và cho biết có cần đỉnh đích | 4,5      |
+| 18  | entity  | thuật toán                 | BFS, DFS và Dijkstra hiện thực `IGraphAlgorithm`. Phiên chạy dùng `IGraphAlgorithm` để kiểm tra đầu vào và chạy thuật toán. Mỗi lần chạy trả về danh sách Bước và một Kết quả chạy. Thuật toán cung cấp mã giả và cho biết có cần đỉnh đích | 4,5      |
 | 19  | entity  | mã giả                     | cho biết dòng theo chỉ số , kiểm tra chỉ số hợp lệ                                                                                                     | 7        |
 | 20  | entity  | bước                       | Command: Execute() áp dụng các thay đổi theo thứ tự lên trạng thái chạy, Undo() đảo theo thứ tự ngược; cho biết dòng mã giả, câu giải thích | 5,7      |
 | 21  | entity  | phiên chạy                 | tạo từ thuật toán, tạo trạng thái chạy ở mốc 0, tới (Execute bước kế), lùi (Undo bước hiện tại), cho biết vị trí hiện tại và Bước tương ứng nếu vị trí > 0, kiểm tra giới hạn tới lùi, cho biết đang chạy, đổi trạng thái (chạy, tạm dừng, dừng), đặt tốc độ | 5,6      |
@@ -123,3 +123,11 @@ build theo phân tầng: Application, Core,Infrastructure, UI, Tests.
   - mốc 0 do phiên chạy tạo: mọi đỉnh chưa xét, danh sách rỗng, chưa có ghi chú, cạnh nổi bật, dòng mã giả; UI hiện đồ thị không có ký hiệu đang xét nào
   - thuật toán chạy thật và ghi lại thay đổi thành các bước
   - đánh đổi: tốn ít bộ nhớ hơn; Undo() phải khôi phục đúng giá trị và thứ tự; nhảy tới bước xa phải đi qua các bước giữa
+
+- 27/11/2026: chốt khung lớp cho sơ đồ UML:
+  - interface thuật toán tên `IGraphAlgorithm` (theo gợi ý của thầy); `BfsAlgorithm`, `DfsAlgorithm`, `DijkstraAlgorithm` hiện thực nó (Strategy)
+  - ngoại lệ tự tạo: `GraphRuleException`, `RunRuleException` ở Core; `GraphFileFormatException` ở Application (Core không biết tệp)
+  - lưu trữ: `IGraphStorage` ở Application, điều khiển lưu/mở đồ thị dùng nó; `JsonGraphStorage` ở Infrastructure hiện thực save/load (Dependency Inversion)
+  - `StepChange` là lớp cha của `VertexStatusChange`, `VertexNoteChange`, `HighlightedEdgeChange`, `StructureItemChange` (lưu thao tác chèn/xóa, vị trí, phần tử); mỗi lớp con tự ghi đè cách áp dụng/hoàn tác (đa hình); `Step` giữ danh sách `StepChange` có thứ tự
+  - vai Command: `IStepCommand` (Command), `Step` (ConcreteCommand), `RunState` (Receiver), `RunSession` (Invoker), các thuật toán (Client, tạo ra Step)
+  - `Step` không giữ receiver: nhận `RunState` làm tham số lúc `Execute`/`Undo`, vì thuật toán tạo Step trước khi phiên chạy tạo `RunState`
