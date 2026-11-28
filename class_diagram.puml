@@ -257,14 +257,15 @@ package Application {
     - storage: IGraphStorage
     - editor: GraphEditorController
     + SaveGraphController(storage: IGraphStorage, editor: GraphEditorController)
-    + Save(path: string): void
+    + Save(fileName: string): void
   }
 
   class OpenGraphController {
     - storage: IGraphStorage
     - editor: GraphEditorController
     + OpenGraphController(storage: IGraphStorage, editor: GraphEditorController)
-    + Open(path: string): void
+    + Open(fileName: string): void
+    + ListFiles(): IReadOnlyList<string>
   }
 
   class AlgorithmSelectionController {
@@ -276,39 +277,64 @@ package Application {
   class AlgorithmRunController {
     - currentSession: RunSession?
     - defaultRunSpeed: double
+    - syncRoot: object
     + AlgorithmRunController(defaultRunSpeed: double)
-    + CurrentSession: RunSession? {readOnly}
-    + CreateSession(graph: Graph, algorithm: IGraphAlgorithm, parameters: RunParameters): RunSession
+    + HasSession: bool {readOnly}
+    + CreateSession(graph: Graph, algorithm: IGraphAlgorithm, parameters: RunParameters): void
+    + GetRunState(): RunStateSnapshot?
     + EndSession(): void
     + GetResult(): RunResult
+    + Next(): void
+    + Previous(): void
+    + Start(): void
+    + Pause(): void
+    + SetSpeed(speed: double): void
+    ~ AdvanceAutomatically(): void
+  }
+
+  class RunStateSnapshot {
+    + Position: int {readOnly}
+    + Status: RunSessionStatus {readOnly}
+    + VertexStatuses: IReadOnlyDictionary<string, VertexStatus> {readOnly}
+    + VertexNotes: IReadOnlyDictionary<string, string> {readOnly}
+    {field} + HighlightedEdge: (from: string, to: string)? {readOnly}
+    + StructureName: string {readOnly}
+    + StructureContents: IReadOnlyList<string> {readOnly}
+    + PseudocodeLines: IReadOnlyList<string> {readOnly}
+    + HighlightedLine: int? {readOnly}
+    + Explanation: string {readOnly}
   }
 
   class RunSessionController {
     - runController: AlgorithmRunController
-
+    - timer: System.Threading.Timer?
+    - timerGeneration: long
+    + IsPlaying: bool {readOnly}
+    
     + RunSessionController(runController: AlgorithmRunController)
+    + StateChanged: event EventHandler
     + Next(): void
     + Previous(): void
     + Play(): void
     + Pause(): void
     + Stop(): void
     + SetSpeed(speed: double): void
+    - AdvanceAutomatically(): void
   }
 
   class RunStateController {
     - runController: AlgorithmRunController
     + RunStateController(runController: AlgorithmRunController)
-    + GetRunState(): RunState
-    + GetPseudocode(): Pseudocode
-    + GetHighlightedLine(): int?
-    + GetExplanation(): string
+    + GetRunState(): RunStateSnapshot?
   }
 
   interface IGraphStorage {
-    + Save(graph: Graph, path: string): void
-    + Load(path: string): Graph
+    + Save(graph: Graph, fileName: string): void
+    + Load(fileName: string): Graph
+    + ListFiles(): IReadOnlyList<string>
   }
   class GraphFileFormatException
+  class GraphFileNameException
 }
 
 package Infrastructure {
@@ -376,8 +402,10 @@ AlgorithmRunOutcome --> RunResult
 GraphRuleException --|> Exception
 RunRuleException --|> Exception
 GraphFileFormatException --|> Exception
+GraphFileNameException --|> Exception
 
 GraphEditorController --> AlgorithmRunController
+AlgorithmRunController --> "0..1" RunSession : currentSession
 RunSessionController --> AlgorithmRunController
 
 IGraphAlgorithm ..> Graph
@@ -387,9 +415,12 @@ IGraphAlgorithm ..> Pseudocode
 Graph ..> GraphRuleException : throws
 RunSession ..> RunRuleException : throws
 JsonGraphStorage ..> GraphFileFormatException : throws
+JsonGraphStorage ..> GraphFileNameException : throws
 
 SaveGraphController --> GraphEditorController
 OpenGraphController --> GraphEditorController
 RunStateController --> AlgorithmRunController
 ConfigurationLoadResult --> AppConfiguration
+AlgorithmRunController ..> RunStateSnapshot
+RunStateController ..> RunStateSnapshot
 @enduml

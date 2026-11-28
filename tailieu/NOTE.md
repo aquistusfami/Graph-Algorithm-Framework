@@ -56,27 +56,32 @@ quy tắc nghiệp vụ:
   5. mỗi bước từ 1 đến n có chỉ số dòng hợp lệ trong mã giả của thuật toán; mốc 0 không có dòng mã giả
   6. tệp đọc được và có đủ trường dữ liệu cần thiết
   7. Dijkstra không chạy khi đồ thị có cạnh trọng số âm
+  8. khi tự chạy, UI vô hiệu hóa tới lùi, controller cũng từ chối 2 lệnh thủ công. timer vẫn được tiến bước
+  9. tốc độ chạy phải là hữu hạn và > 0. 
 - Cấu hình:
   1. thiếu tệp cấu hình thì dùng giá trị mặc định
   2. tệp sai cú pháp thì dùng giá trị mặc định và thông báo
   3. một giá trị sai thì đặt giá trị đó về mặc định và thông báo kèm tên khóa
 
 
-| stt | lớp                     | thuộc tính chính                                                                                                                                                                                      |
-| --- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Đồ thị                  | tên, có hướng, có trọng số (cả hai cố định lúc tạo), danh sách đỉnh, danh sách cạnh                                                                                                                   |
-| 2   | Đỉnh                    | nhãn, vị trí X,Y                                                                                                                                                                                      |
-| 3   | Cạnh                    | đỉnh đầu, đỉnh cuối, trọng số                                                                                                                                                                         |
-| 4   | Thuật toán              | tên, mã giả, cần đỉnh đích                                                                                                                                                                            |
-| 5   | Mã giả                  | danh sách dòng                                                                                                                                                                                        |
-| 6   | trạng thái đỉnh         | chưa xét, đang chờ, đang xét, đã xong, thuộc đường đi                                                                                                                                                 |
-| 7   | bước                    | số thứ tự, chỉ số dòng mã giả, câu giải thích, danh sách thay đổi (trạng thái đỉnh, ghi chú đỉnh, cạnh nổi bật: lưu giá trị trước/sau nếu đổi; nội dung cấu trúc: thao tác chèn/xóa, vị trí, phần tử) |
-| 8   | phiên chạy              | đồ thị, thuật toán, tham số chạy, danh sách bước, vị trí hiện tại (0..n, với n là số bước), trạng thái chạy, trạng thái phiên (enum), tốc độ, kết quả                                                 |
-| 9   | Kết quả chạy (abstract) | none                                                                                                                                                                                                  |
-| 9a  | Kết quả duyệt           | thứ tự duyệt                                                                                                                                                                                          |
-| 9b  | Kết quả đường đi        | đường đi, tổng trọng số, tìm thấy hay không                                                                                                                                                           |
-| 10  | Tham số chạy            | đỉnh nguồn, đỉnh đích (có thể rỗng)                                                                                                                                                                   |
-| 11  | trạng thái chạy         | trạng thái từng đỉnh (theo nhãn), ghi chú đỉnh (theo nhãn), cạnh nổi bật (cặp nhãn), tên cấu trúc, nội dung cấu trúc (danh sách chuỗi)                                                                |
+| stt | lớp                      | thuộc tính chính                                                                                                                                                                                      |
+| --- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Đồ thị                   | tên, có hướng, có trọng số (cả hai cố định lúc tạo), danh sách đỉnh, danh sách cạnh                                                                                                                   |
+| 2   | Đỉnh                     | nhãn, vị trí X,Y                                                                                                                                                                                      |
+| 3   | Cạnh                     | đỉnh đầu, đỉnh cuối, trọng số                                                                                                                                                                         |
+| 4   | Thuật toán               | tên, mã giả, cần đỉnh đích                                                                                                                                                                            |
+| 5   | Mã giả                   | danh sách dòng                                                                                                                                                                                        |
+| 6   | trạng thái đỉnh          | chưa xét, đang chờ, đang xét, đã xong, thuộc đường đi                                                                                                                                                 |
+| 7   | bước                     | số thứ tự, chỉ số dòng mã giả, câu giải thích, danh sách thay đổi (trạng thái đỉnh, ghi chú đỉnh, cạnh nổi bật: lưu giá trị trước/sau nếu đổi; nội dung cấu trúc: thao tác chèn/xóa, vị trí, phần tử) |
+| 8   | phiên chạy               | đồ thị, thuật toán, tham số chạy, danh sách bước, vị trí hiện tại (0..n, với n là số bước), trạng thái chạy, trạng thái phiên (enum), tốc độ, kết quả                                                 |
+| 9   | Kết quả chạy (abstract)  | none                                                                                                                                                                                                  |
+| 9a  | Kết quả duyệt            | thứ tự duyệt                                                                                                                                                                                          |
+| 9b  | Kết quả đường đi         | đường đi, tổng trọng số, tìm thấy hay không                                                                                                                                                           |
+| 10  | Tham số chạy             | đỉnh nguồn, đỉnh đích (có thể rỗng)                                                                                                                                                                   |
+| 11  | trạng thái chạy          | trạng thái từng đỉnh (theo nhãn), ghi chú đỉnh (theo nhãn), cạnh nổi bật (cặp nhãn), tên cấu trúc, nội dung cấu trúc (danh sách chuỗi)                                                                |
+| 12  | kết quả sinh thuật toán  | danh sách bước, kết quả chạy                                                                                                                                                                          |
+| 13  | kết quả đọc cấu hình     | cấu hình, danh sách cảnh báo                                                                                                                                                                          |
+| 14  | bản sao trạng thái phiên | vị trí, trạng thái phiên, trạng thái và ghi chú đỉnh, cạnh nổi bật, cấu trúc, mã giả, dòng tô sáng, lời giải thích                                                                                    |
 
 
 - 24/11/2026: tách trách nhiệm: lớp biên, lớp điều khiển, lớp thực thể
@@ -95,9 +100,9 @@ quy tắc nghiệp vụ:
 | 9   | control | Điều khiển lưu đồ thị      | đồ thị có rỗng?, kiểm tra đồ thị có thể lưu, ghi đồ thị ra tệp                                                                                                                                                                                               | 2        |
 | 10  | control | Điều khiển mở đồ thị       | đọc tệp,kiểm tra tệp hợp lệ?, thay đồ thị hiện tại                                                                                                                                                                                                           | 3        |
 | 11  | control | Điều khiển chọn thuật toán | lấy danh sách thuật toán, dựng tham số chạy, thuật toán kiểm tra đầu vào?                                                                                                                                                                                    | 4        |
-| 12  | control | Điều khiển chạy thuật toán | tạo phiên chạy, lấy kết quả                                                                                                                                                                                                                                  | 5        |
-| 13  | control | Điều khiển phiên chạy      | tới, lùi, tự chạy, tạm dừng, dừng, đổi tốc độ                                                                                                                                                                                                                | 6        |
-| 14  | control | Điều khiển xem trạng thái  | đọc Trạng thái chạy và mã giả ở mọi vị trí. Nếu vị trí > 0, lấy dòng tô sáng và câu giải thích từ Bước tương ứng. Ở mốc 0, không tô dòng nào và hiện “Chưa bắt đầu”                                                                                          | 7        |
+| 12  | control | Điều khiển chạy thuật toán | tạo, kết thúc phiên; đồng bộ thao tác tiến/lùi, trạng thái, tốc độ; cung cấp snapshot và kết quả                                                                                                                                                             | 5,6,7    |
+| 13  | control | Điều khiển phiên chạy      | nhận lệnh tới/lùi/tự chạy/tạm dừng/dừng, quản lý timer, ủy quyền thao tác phiên và phát thông báo thay đổi                                                                                                                                                   | 6        |
+| 14  | control | Điều khiển xem trạng thái  | Đọc snapshot để hiển thị trạng thái, mã giả và giải thích. Ở mốc 0, hiện “Chưa bắt đầu” và chưa tô dòng nào. Khi kết thúc phiên, xóa phần hiển thị phiên.                                                                                                    | 7        |
 | 15  | entity  | đồ thị                     | thêm, xóa đỉnh, thêm, xóa cạnh, tạo nhãn mới, kiểm tra các quy tắc nv về đồ thị, cho biết đồ thị rỗng                                                                                                                                                        | 1,2,3    |
 | 16  | entity  | đỉnh                       | cho biết nhãn, vị trí                                                                                                                                                                                                                                        | 1        |
 | 17  | entity  | cạnh                       | cho biết 2 đỉnh, trọng số, kiểm tra trọng số hữu hạn                                                                                                                                                                                                         | 1        |
@@ -107,8 +112,11 @@ quy tắc nghiệp vụ:
 | 21  | entity  | phiên chạy                 | tạo từ thuật toán, tạo trạng thái chạy ở mốc 0, tới (Execute bước kế), lùi (Undo bước hiện tại), cho biết vị trí hiện tại và Bước tương ứng nếu vị trí > 0, kiểm tra giới hạn tới lùi, cho biết đang chạy, đổi trạng thái (chạy, tạm dừng, dừng), đặt tốc độ | 5,6      |
 | 22  | entity  | kết quả chạy               | cho biết kết quả, tóm tắt                                                                                                                                                                                                                                    | 5        |
 | 23  | entity  | tham số chạy               | cho biết đỉnh nguồn, đích                                                                                                                                                                                                                                    | 4        |
-| 24  | infra   | cấu hình                   | đọc tệp 1 lần khi khởi động, kiểm tra giá trị hợp lệ, trả về cấu hình kèm danh sách cảnh báo; thư mục dữ liệu chỉ lớp lưu JSON dùng, tốc độ mặc định (số) truyền cho điều khiển chạy thuật toán                                                              | 2,3,5    |
+| 24  | infra   | cấu hình                   | đọc tệp 1 lần khi khởi động, kiểm tra giá trị hợp lệ, trả về cấu hình kèm danh sách cảnh báo; thư mục dữ liệu truyền cho lớp lưu JSON, tốc độ mặc định (số) truyền cho điều khiển chạy thuật toán                                                            | 2,3,5    |
 | 25  | entity  | trạng thái chạy            | receiver của bước, do phiên chạy sở hữu (composition): giữ trạng thái và ghi chú theo đỉnh, cạnh nổi bật, tên cấu trúc, nội dung cấu trúc; nhận thay đổi từ bước, cung cấp trạng thái hiện tại chỉ để đọc                                                    | 5,7      |
+| 26  | DTO     | bản sao trạng thái phiên   | cung cấp dữ liệu chỉ đọc, nhất quán tại một thời điểm cho phần xem trạng thái                                                                                                                                                                                | 7        |
+| 27  | DTO     | kết quả sinh thuật toán    | chứa danh sách bước và kết quả chạy                                                                                                                                                                                                                          | 5        |
+| 28  | DTO     | kết quả đọc cấu hình       | chứa cấu hình và cảnh báo khi đọc tệp                                                                                                                                                                                                                        | 2,3,5    |
 
 
 build theo phân tầng: Application, Core,Infrastructure, UI, Tests.
@@ -131,5 +139,18 @@ build theo phân tầng: Application, Core,Infrastructure, UI, Tests.
   - `Step` không giữ receiver: nhận `RunState` làm tham số lúc `Execute`/`Undo`, vì thuật toán tạo Step trước khi phiên chạy tạo `RunState`
   - `RunSession` sở hữu danh sách bước (composition, kiểu phần tử `IStepCommand`)
   - `IGraphAlgorithm` khai báo thuộc tính chỉ đọc `Pseudocode`; mỗi lớp hiện thực tự giữ mã giả của mình
+- 28/11/2026: chốt lưu trữ và tự chạy:
+  - `Save`/`Open`/`Load` nhận tên tệp; `JsonGraphStorage` ghép tên tệp với thư mục dữ liệu để lưu và mở đồ thị trong thư mục đó
+  - `RunSessionController` ở Application quản lý timer .NET và phát event `StateChanged` sau khi trạng thái phiên thay đổi; UI đăng ký event để cập nhật đồ thị, bảng trạng thái và mã giả
+  - UI chuyển việc cập nhật giao diện lên luồng giao diện bằng `Dispatcher.UIThread.Post` hoặc `InvokeAsync` khi nhận event từ luồng nền; Application không phụ thuộc Avalonia
+  - `Play` tiến theo nhịp; tới bước cuối thì timer tự dừng; `Pause` và `Stop` dừng timer; `SetSpeed` cập nhật nhịp cả khi đang tự chạy
+  - các thao tác trên phiên và việc đọc trạng thái phải được đồng bộ để UI nhận trạng thái nhất quán; callback timer cũ không được tiến tiếp sau khi dừng, kết thúc phiên hoặc đổi tốc độ
+  - `Running` nghĩa là đang tự chạy. Khi tạm dừng hoặc tới bước cuối, phiên không còn ở trạng thái `Running`.
+  - `RunSessionController.Stop()` dừng timer và gọi `EndSession()`. `EndSession()` dừng phiên và xóa phiên hiện tại.
+  - `JsonGraphStorage` kiểm tra tên tệp trước khi ghép với thư mục dữ liệu. Tên chứa đường dẫn như `../x` hoặc `a/b.json` không hợp lệ.
+  - `GetRunState()` tạo snapshot dưới khóa và sao chép các bộ sưu tập. UI đọc snapshot thay vì trạng thái đang thay đổi.
+  - Tên tệp không hợp lệ gây `GraphFileNameException`. Nội dung tệp sai định dạng hoặc thiếu trường gây `GraphFileFormatException`.
+      
+     
 
  
