@@ -7,6 +7,7 @@
 
 Core (thực thể, interface) <- Application (controller) ; Infrastructure (JSON) ; UI (Avalonia) ; Tests.
 Core không được tham chiếu Avalonia. Chiều gọi: UI -> Application -> Core.
+UI dùng Infrastructure ở phần khởi động để tạo `JsonGraphStorage` và truyền vào controller qua `IGraphStorage`. Các View gọi Application.
 
 ## Cách làm việc với tôi
 
