@@ -10,8 +10,8 @@
 - [x] research selected algorithms, consider changing if it's not suitable or difficult to implement.
 - [x] use cases (min 5 use cases), analyse the whole picture of this project, what to do, how to do, microservice. business process. (min 8 classes) class's attributes... (min 5 business rules) methods can cai dat tuong ung class. seperate the responsibility of each class (like in-output interface vs business processing class) comply with the system barrier.
 - [x] uml(min 10 classes) sync with the codebase. design and setup right (inherit, implement, aggregation, composition, depend).
-- [ ] draw sequence diagram? activity diagram (min 2 diagrams) **khop voi thu tu goi ham thuc te** khi execute.
-- [ ] design kiến trúc phân tầng kiểu tách bạch trách nhiệm của từng khối maybe UI - nghiệp vụ - kho dữ liệu.... (min 3 tầng) khớp với code.
+- [x] draw sequence diagram? activity diagram (min 2 diagrams) **khop voi thu tu goi ham thuc te** khi execute.
+- [x] design kiến trúc phân tầng kiểu tách bạch trách nhiệm của từng khối maybe UI - nghiệp vụ - kho dữ liệu.... (min 3 tầng) khớp với code.
 - [ ] tìm hiểu về design pattern (min 2 design pattern). xác định rõ vai trò của từng class trong DP khớp code. cơ chế phối hợp giữa các class trong DP - đa hình, ủy quyền, khởi tạo... khi chương trình chạy. rating độ hiệu quả của DP test xem khả năng mở rộng cnang/class ngay trên code.
 - [ ] áp dụng tính đóng gói (các thuộc tính private...) kiểm tra dữ liệu hợp lệ các pthuc
 - [ ] kế thừa, đa hình: xây dựng cây kế thừa, ghi đè pthuc lớp con thay đc lớp cha.
@@ -46,8 +46,13 @@ quy tắc nghiệp vụ:
   4. xóa đỉnh thì xóa các cạnh liên quan đến nó
   5. cờ có hướng và cờ có trọng số do đồ thị quyết định lúc tạo và không đổi
   6. mọi cạnh trỏ tới đỉnh có thật
+  7. tên đồ thị không được rỗng hoặc chỉ chứa khoảng trắng
+- Đỉnh:
+  1. nhãn của đỉnh không được rỗng hoặc chỉ chứa khoảng trắng, nhãn được cắt khoảng trắng ở 2 đầu.
+  2. tọa độ X, Y của đỉnh phải là số hữu hạn
 - Cạnh:
   1. trọng số cạnh là hữu hạn, đồ thị không trọng số thì cạnh bằng 1
+  2. không được đổi trọng số cạnh của đồ  thị không trọng số
 - phiên chạy, thuật toán, lưu trữ:
   1. chỉ lưu khi có ít nhất 1 đỉnh
   2. đỉnh nguồn và đích phải thuộc đồ thị (đích nếu thuật toán cần)
@@ -57,7 +62,7 @@ quy tắc nghiệp vụ:
   6. tệp đọc được và có đủ trường dữ liệu cần thiết
   7. Dijkstra không chạy khi đồ thị có cạnh trọng số âm
   8. khi tự chạy, UI vô hiệu hóa tới lùi, controller cũng từ chối 2 lệnh thủ công. timer vẫn được tiến bước
-  9. tốc độ chạy phải là hữu hạn và > 0. 
+  9. tốc độ chạy phải là hữu hạn và > 0.
 - Cấu hình:
   1. thiếu tệp cấu hình thì dùng giá trị mặc định
   2. tệp sai cú pháp thì dùng giá trị mặc định và thông báo
@@ -150,7 +155,5 @@ build theo phân tầng: Application, Core,Infrastructure, UI, Tests.
   - `JsonGraphStorage` kiểm tra tên tệp trước khi ghép với thư mục dữ liệu. Tên chứa đường dẫn như `../x` hoặc `a/b.json` không hợp lệ.
   - `GetRunState()` tạo snapshot dưới khóa và sao chép các bộ sưu tập. UI đọc snapshot thay vì trạng thái đang thay đổi.
   - Tên tệp không hợp lệ gây `GraphFileNameException`. Nội dung tệp sai định dạng hoặc thiếu trường gây `GraphFileFormatException`.
-      
-     
 
  
