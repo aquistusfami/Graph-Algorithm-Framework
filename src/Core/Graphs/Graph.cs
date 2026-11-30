@@ -1,6 +1,6 @@
 namespace GraphAlgorithmFramework.Core.Graphs;
 
-public sealed class Graph
+public sealed class Graph : IReadOnlyGraph
 {
     private readonly List<Vertex> vertices = new();
     private readonly List<Edge> edges = new();

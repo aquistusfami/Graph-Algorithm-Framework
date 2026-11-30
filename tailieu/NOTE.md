@@ -47,6 +47,7 @@ quy tắc nghiệp vụ:
   5. cờ có hướng và cờ có trọng số do đồ thị quyết định lúc tạo và không đổi
   6. mọi cạnh trỏ tới đỉnh có thật
   7. tên đồ thị không được rỗng hoặc chỉ chứa khoảng trắng
+  8. khi khởi động đồ thị mặc định có tên "Untitled" vô hướng, không trọng số và rỗng.
 - Đỉnh:
   1. nhãn của đỉnh không được rỗng hoặc chỉ chứa khoảng trắng, nhãn được cắt khoảng trắng ở 2 đầu.
   2. tọa độ X, Y của đỉnh phải là số hữu hạn
@@ -155,5 +156,6 @@ build theo phân tầng: Application, Core,Infrastructure, UI, Tests.
   - `JsonGraphStorage` kiểm tra tên tệp trước khi ghép với thư mục dữ liệu. Tên chứa đường dẫn như `../x` hoặc `a/b.json` không hợp lệ.
   - `GetRunState()` tạo snapshot dưới khóa và sao chép các bộ sưu tập. UI đọc snapshot thay vì trạng thái đang thay đổi.
   - Tên tệp không hợp lệ gây `GraphFileNameException`. Nội dung tệp sai định dạng hoặc thiếu trường gây `GraphFileFormatException`.
+- 30/11/2026:
+  - thêm `IReadOnlyGraph` và đồ thị mặc định Untitled.
 
- 

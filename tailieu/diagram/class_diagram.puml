@@ -48,6 +48,16 @@ package Core {
     ~ SetWeight(weight: double): void
   }
 
+  interface IReadOnlyGraph
+  {
+    Name : string
+    IsDirected : bool
+    IsWeighted : bool
+    Vertices : IReadOnlyList<Vertex>
+    Edges : IReadOnlyList<Edge>
+    IsEmpty() : bool
+  }
+
   interface IGraphAlgorithm {
     + Name: string
     + RequiresTarget: bool
@@ -117,9 +127,9 @@ package Core {
 
     + VertexStatuses: IReadOnlyDictionary<string, VertexStatus>
     + VertexNotes: IReadOnlyDictionary<string, string>
-    {field} + HighlightedEdge: (from: string, to: string)? 
+    {field} + HighlightedEdge: (from: string, to: string)?
     + StructureName: string
-    + StructureContents: IReadOnlyList<string> 
+    + StructureContents: IReadOnlyList<string>
 
     ~SetStructureName(name: string): void
     ~SetVertexStatus(label: string, status: VertexStatus): void
@@ -239,7 +249,7 @@ package Application {
     - runController: AlgorithmRunController
 
     + GraphEditorController(runController: AlgorithmRunController)
-    + CurrentGraph: Graph {readOnly}
+    + CurrentGraph: IReadOnlyGraph {readOnly}
     + HasUnsavedChanges: bool {readOnly}
     + NewGraph(name: string, isDirected: bool, isWeighted: bool): void
     + AddVertex(x: double, y: double): void
@@ -310,7 +320,7 @@ package Application {
     - timer: System.Threading.Timer?
     - timerGeneration: long
     + IsPlaying: bool {readOnly}
-    
+
     + RunSessionController(runController: AlgorithmRunController)
     + StateChanged: event EventHandler
     + Next(): void
@@ -329,7 +339,7 @@ package Application {
   }
 
   interface IGraphStorage {
-    + Save(graph: Graph, fileName: string): void
+    + Save(graph: IReadOnlyGraph, fileName: string): void
     + Load(fileName: string): Graph
     + ListFiles(): IReadOnlyList<string>
   }
@@ -423,4 +433,7 @@ RunStateController --> AlgorithmRunController
 ConfigurationLoadResult --> AppConfiguration
 AlgorithmRunController ..> RunStateSnapshot
 RunStateController ..> RunStateSnapshot
+
+Graph ..|> IReadOnlyGraph
+
 @enduml
