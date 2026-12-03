@@ -345,6 +345,7 @@ package Application {
   }
   class GraphFileFormatException
   class GraphFileNameException
+  class GraphStorageException
 }
 
 package Infrastructure {
@@ -413,6 +414,7 @@ GraphRuleException --|> Exception
 RunRuleException --|> Exception
 GraphFileFormatException --|> Exception
 GraphFileNameException --|> Exception
+GraphStorageException --|> Exception
 
 GraphEditorController --> AlgorithmRunController
 AlgorithmRunController --> "0..1" RunSession : currentSession
@@ -426,6 +428,7 @@ Graph ..> GraphRuleException : throws
 RunSession ..> RunRuleException : throws
 JsonGraphStorage ..> GraphFileFormatException : throws
 JsonGraphStorage ..> GraphFileNameException : throws
+JsonGraphStorage ..> GraphStorageException : throws
 
 SaveGraphController --> GraphEditorController
 OpenGraphController --> GraphEditorController

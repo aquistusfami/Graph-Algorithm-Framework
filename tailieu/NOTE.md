@@ -158,4 +158,8 @@ build theo phân tầng: Application, Core,Infrastructure, UI, Tests.
   - Tên tệp không hợp lệ gây `GraphFileNameException`. Nội dung tệp sai định dạng hoặc thiếu trường gây `GraphFileFormatException`.
 - 30/11/2026:
   - thêm `IReadOnlyGraph` và đồ thị mặc định Untitled.
-
+- 1/12/2026:
+  - `JsonGraphStorage` dùng các lớp DTO `private` lồng bên trong (`GraphDto`, `VertexDto`, `EdgeDto`) với kiểu nullable để phát hiện thiếu trường ở mọi cấp.
+  - Tệp JSON luôn lưu trọng số cạnh; khi đọc đồ thị không trọng số mà tệp ghi trọng số khác 1 thì bỏ qua, để `Graph.AddEdge` ép về 1.
+  - `Save` ghi qua tệp tạm `.tmp` rồi đổi tên để không làm hỏng tệp cũ khi lỗi giữa chừng; xóa tệp `.tmp` nếu ghi lỗi.
+  - `Load` bọc lỗi đọc tệp, sai cú pháp JSON, thiếu trường và vi phạm quy tắc đồ thị vào `GraphFileFormatException`; lỗi ghi tệp ở `Save` ném `GraphStorageException` để UI chỉ bắt ngoại lệ tự tạo.
