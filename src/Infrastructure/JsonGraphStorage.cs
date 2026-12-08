@@ -103,11 +103,21 @@ public sealed class JsonGraphStorage : IGraphStorage
             return Array.Empty<string>();
         }
 
-        return Directory.GetFiles(dataDirectory, "*" + Extension)
-            .Select(path => Path.GetFileName(path))
-            .Order(StringComparer.OrdinalIgnoreCase)
-            .ToList();
+        try
+        {
+            return Directory.GetFiles(dataDirectory)
+                .Where(path => path.EndsWith(Extension, StringComparison.OrdinalIgnoreCase))
+                .Select(path => Path.GetFileName(path))
+                .Order(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new GraphStorageException("Không đọc được danh sách tệp đồ thị.", ex);
+        }
     }
+
+    public bool Exists(string fileName) => File.Exists(ResolvePath(fileName));
 
     private string ResolvePath(string fileName)
     {

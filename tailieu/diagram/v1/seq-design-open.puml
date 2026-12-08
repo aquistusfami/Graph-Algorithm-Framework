@@ -1,0 +1,69 @@
+@startuml seq-design-open
+!include ../style.puml
+hide footbox
+autonumber
+
+participant "MainWindow" as UI
+participant "openController:\nOpenGraphController" as Open
+participant "editor:\nGraphEditorController" as Editor
+participant "runController:\nAlgorithmRunController" as Run
+participant "storage:\nJsonGraphStorage\n(IGraphStorage)" as Storage
+participant "graph:\nGraph" as Graph
+
+UI -> Open : ListFiles()
+activate Open
+Open -> Storage : ListFiles()
+activate Storage
+Storage --> Open : IReadOnlyList<string>
+deactivate Storage
+Open --> UI : danh sách tệp .json
+deactivate Open
+
+UI -> Open : Open(fileName)
+activate Open
+Open -> Editor : EnsureCanEdit()
+activate Editor
+Editor -> Run : HasSession
+activate Run
+Run --> Editor : bool
+deactivate Run
+alt HasSession == true
+  Editor --> Open : throw RunRuleException
+  Open --> UI : RunRuleException
+else HasSession == false
+  Editor --> Open : cho phép
+  deactivate Editor
+
+  Open -> Storage : Load(fileName)
+  activate Storage
+  Storage -> Storage : ResolvePath(fileName)
+  alt Tên tệp không hợp lệ
+    Storage --> Open : throw GraphFileNameException
+    Open --> UI : GraphFileNameException
+  else Tên tệp hợp lệ
+    Storage -> Storage : ReadAllText & Deserialize<GraphDto>
+    alt Lỗi đọc / sai JSON / thiếu trường
+      Storage --> Open : throw GraphFileFormatException
+      Open --> UI : GraphFileFormatException
+    else Đủ trường dữ liệu
+      Storage -> Graph ** : new Graph(name, isDirected, isWeighted)
+      loop từng đỉnh & cạnh trong DTO
+        Storage -> Graph : AddVertex(...) / AddEdge(...)
+      end
+      alt Vi phạm quy tắc (GraphRuleException)
+        Storage --> Open : throw GraphFileFormatException
+        Open --> UI : GraphFileFormatException
+      else Dựng đồ thị thành công
+        Storage --> Open : graph
+        deactivate Storage
+        Open -> Editor : ReplaceGraph(graph)
+        activate Editor
+        Editor --> Open : currentGraph = graph;\nhasUnsavedChanges = false
+        deactivate Editor
+        Open --> UI : hoàn tất mở
+      end
+    end
+  end
+end
+deactivate Open
+@enduml

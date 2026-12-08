@@ -1,0 +1,31 @@
+@startuml seq-analysis-save
+!include ../style.puml
+hide footbox
+autonumber
+
+actor "Người dùng" as User
+boundary "Giao diện\nlưu đồ thị" as UI
+control "ĐK lưu\nđồ thị" as Save
+control "ĐK soạn\nđồ thị" as Editor
+entity "Đồ thị" as Graph
+boundary "Giao tiếp\nkho đồ thị" as Storage
+
+User -> UI : nhập tên tệp và chọn Lưu
+opt Tệp cùng tên đã tồn tại
+  UI <-> User : hỏi & nhận xác nhận ghi đè
+end
+UI -> Save : yêu cầu lưu đồ thị (tên tệp)
+Save -> Editor : lấy đồ thị hiện tại
+Save -> Graph : kiểm tra đồ thị có rỗng không
+alt Đồ thị rỗng
+  Save --> UI : báo cần ít nhất 1 đỉnh
+else Có ít nhất 1 đỉnh
+  Save -> Storage : kiểm tra tên tệp & ghi tệp tạm rồi đổi tên
+  alt Tên tệp sai hoặc lỗi ghi tệp
+    Storage --> UI : báo lỗi, giữ tệp cũ và cờ chưa lưu
+  else Ghi thành công
+    Save -> Editor : đánh dấu đã lưu
+    Save --> UI : thông báo lưu thành công
+  end
+end
+@enduml

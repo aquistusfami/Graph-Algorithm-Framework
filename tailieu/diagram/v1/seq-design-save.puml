@@ -1,0 +1,51 @@
+@startuml seq-design-save
+!include ../style.puml
+hide footbox
+autonumber
+
+participant "MainWindow" as UI
+participant "saveController:\nSaveGraphController" as Save
+participant "editor:\nGraphEditorController" as Editor
+participant "graph:\nIReadOnlyGraph" as Graph
+participant "storage:\nJsonGraphStorage\n(IGraphStorage)" as Storage
+
+UI -> Save : Save(fileName)
+activate Save
+Save -> Editor : CurrentGraph
+activate Editor
+Editor --> Save : graph
+deactivate Editor
+
+Save -> Graph : IsEmpty()
+activate Graph
+Graph --> Save : bool
+deactivate Graph
+
+alt graph.IsEmpty() == true
+  Save --> UI : throw GraphRuleException
+else Có ít nhất 1 đỉnh
+  Save -> Storage : Save(graph, fileName)
+  activate Storage
+  Storage -> Storage : ResolvePath(fileName)
+  alt Tên tệp không hợp lệ
+    Storage --> Save : throw GraphFileNameException
+    Save --> UI : GraphFileNameException
+  else Tên tệp hợp lệ
+    Storage -> Storage : ghi .tmp rồi File.Move(overwrite: true)
+    alt Lỗi IO / UnauthorizedAccess
+      Storage -> Storage : xóa tệp .tmp nếu tồn tại
+      Storage --> Save : throw GraphStorageException
+      Save --> UI : GraphStorageException
+    else Ghi thành công
+      Storage --> Save : trả về
+      deactivate Storage
+      Save -> Editor : MarkSaved()
+      activate Editor
+      Editor --> Save : hasUnsavedChanges = false
+      deactivate Editor
+      Save --> UI : hoàn tất lưu
+    end
+  end
+end
+deactivate Save
+@enduml

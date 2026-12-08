@@ -6,5 +6,6 @@ public interface IGraphStorage
 {
     void Save(IReadOnlyGraph graph, string fileName);
     Graph Load(string fileName);
+    bool Exists(string fileName);
     IReadOnlyList<string> ListFiles();
 }

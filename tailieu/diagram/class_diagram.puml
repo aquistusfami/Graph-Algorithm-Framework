@@ -1,4 +1,5 @@
 @startuml class_diagram
+!include style.puml
 
 package Core {
   class Graph {
@@ -268,6 +269,7 @@ package Application {
     - editor: GraphEditorController
     + SaveGraphController(storage: IGraphStorage, editor: GraphEditorController)
     + Save(fileName: string): void
+    + FileExists(fileName: string): bool
   }
 
   class OpenGraphController {
@@ -341,6 +343,7 @@ package Application {
   interface IGraphStorage {
     + Save(graph: IReadOnlyGraph, fileName: string): void
     + Load(fileName: string): Graph
+    + Exists(fileName: string): bool
     + ListFiles(): IReadOnlyList<string>
   }
   class GraphFileFormatException

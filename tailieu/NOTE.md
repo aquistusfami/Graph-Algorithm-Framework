@@ -163,3 +163,33 @@ build theo phân tầng: Application, Core,Infrastructure, UI, Tests.
   - Tệp JSON luôn lưu trọng số cạnh; khi đọc đồ thị không trọng số mà tệp ghi trọng số khác 1 thì bỏ qua, để `Graph.AddEdge` ép về 1.
   - `Save` ghi qua tệp tạm `.tmp` rồi đổi tên để không làm hỏng tệp cũ khi lỗi giữa chừng; xóa tệp `.tmp` nếu ghi lỗi.
   - `Load` bọc lỗi đọc tệp, sai cú pháp JSON, thiếu trường và vi phạm quy tắc đồ thị vào `GraphFileFormatException`; lỗi ghi tệp ở `Save` ném `GraphStorageException` để UI chỉ bắt ngoại lệ tự tạo.
+- 8/12/2026:
+  - Thêm `IGraphStorage.Exists(fileName)` (hiện thực qua `ResolvePath` + `File.Exists` trong `JsonGraphStorage`) và `SaveGraphController.FileExists(fileName)` để kiểm tra trùng tệp trước khi hỏi xác nhận ghi đè.
+  - `JsonGraphStorage.ListFiles` bọc `IOException`/`UnauthorizedAccessException` vào `GraphStorageException` thống nhất với `Save`.
+
+## Biểu đồ tuần tự v1.0
+
+Tách hai mức phân tích (ký hiệu BCE) và thiết kế theo quy ước học phần.
+Mức phân tích dùng tên vai trò và mô tả trách nhiệm; mức thiết kế dùng tên lớp,
+phương thức và thứ tự gọi trong code hiện tại. Các vai trò biên soạn/lưu/mở
+đang được hiện thực trong cùng `MainWindow`, không yêu cầu mỗi vai trò một file.
+
+| Use case | Phân tích | Thiết kế |
+| --- | --- | --- |
+| UC-01 — Soạn đồ thị | [PlantUML](diagram/v1/seq-analysis-edit.puml) | — |
+| UC-02 — Lưu đồ thị | [PlantUML](diagram/v1/seq-analysis-save.puml) | [PlantUML](diagram/v1/seq-design-save.puml) |
+| UC-03 — Mở đồ thị | [PlantUML](diagram/v1/seq-analysis-open.puml) | [PlantUML](diagram/v1/seq-design-open.puml) |
+
+Các sơ đồ bao gồm luồng chính, hủy xác nhận và lỗi. Những bảo đảm cần giữ:
+
+- Lưu thành công mới gọi `MarkSaved()`; hủy ghi đè hoặc lưu lỗi giữ nguyên cờ chưa lưu.
+- Đồng ý bỏ thay đổi khi mở không xóa ngay đồ thị cũ. Chỉ gọi `ReplaceGraph()` sau khi `Load()` thành công.
+- Lỗi làm mới danh sách sau khi lưu không biến lần lưu thành thất bại.
+- `EnsureCanEdit()` đã có trong luồng mở, nhưng `HasSession` hiện luôn trả `false`; nhánh có phiên chạy được kiểm chứng ở v1.1.
+
+Phạm vi đây là các sơ đồ cho v1.0; `seq-design-save.puml` sẽ được cập nhật bước gọi `FileExists()` sau khi hoàn tất xử lý sự kiện lưu ở UI.
+Xuất PDF (không giữ tệp `.svg` trung gian) từ thư mục `tailieu/diagram/v1/` bằng:
+
+```sh
+plantuml -tsvg -pipe < seq-design-save.puml | rsvg-convert -f pdf -o seq-design-save.pdf
+```

@@ -25,4 +25,6 @@ public sealed class SaveGraphController
         storage.Save(graph, fileName);
         editor.MarkSaved();
     }
+
+    public bool FileExists(string fileName) => storage.Exists(fileName);
 }

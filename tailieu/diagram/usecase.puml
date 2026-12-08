@@ -1,0 +1,24 @@
+@startuml usecase
+!include style.puml
+left to right direction
+
+actor "Người dùng" as User
+
+rectangle "Trực quan hóa thuật toán đồ thị" {
+  usecase "Soạn đồ thị" as UC1
+  usecase "Lưu đồ thị" as UC2
+  usecase "Mở đồ thị" as UC3
+  usecase "Chọn thuật toán\nvà tham số" as UC4
+  usecase "Chạy thuật toán\ntừng bước" as UC5
+  usecase "Điều khiển\nphiên chạy" as UC6
+  usecase "Xem trạng thái\nvà giải thích" as UC7
+}
+
+User -- UC1
+User -- UC2
+User -- UC3
+User -- UC5
+UC5 ..> UC4 : <<include>>
+UC5 ..> UC7 : <<include>>
+UC5 <.. UC6 : <<extend>>
+@enduml

@@ -1,0 +1,15 @@
+' Font và kiểu dùng chung cho sơ đồ lớp, use case và tuần tự.
+skinparam defaultFontName Arial
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundCorner 4
+skinparam ArrowColor #222222
+skinparam ParticipantBackgroundColor #F4F6F8
+skinparam ParticipantBorderColor #222222
+skinparam ActorBackgroundColor #F4F6F8
+skinparam ActorBorderColor #222222
+skinparam SequenceLifeLineBorderColor #666666
+skinparam SequenceGroupBorderColor #444444
+skinparam SequenceGroupHeaderFontColor #111111
+skinparam SequenceMessageAlign center
+skinparam maxMessageSize 210

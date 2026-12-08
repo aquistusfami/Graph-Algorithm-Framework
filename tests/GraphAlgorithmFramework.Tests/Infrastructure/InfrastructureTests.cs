@@ -82,11 +82,110 @@ public sealed class InfrastructureTests : IDisposable
         Assert.Contains(result.Warnings, w => w.Contains("defaultRunSpeed"));
     }
 
+    [Fact]
+    public void JsonGraphStorage_NullEdge_ThrowsGraphFileFormatException()
+    {
+        Directory.CreateDirectory(tempDir);
+        File.WriteAllText(Path.Combine(tempDir, "null-edge.json"), """
+        {
+            "name" : "G",
+            "isDirected" : false,
+            "isWeighted" : false,
+            "vertices": [],
+            "edges": [null]
+        }
+        """);
+
+        var storage = new JsonGraphStorage(tempDir);
+
+        Assert.Throws<GraphFileFormatException>(
+            () => storage.Load("null-edge.json")
+        );
+    }
+
+    [Fact]
+    public void JsonGraphStorage_GraphRuleViolation_ThrowsGraphFileFormatException()
+    {
+        Directory.CreateDirectory(tempDir);
+        File.WriteAllText(Path.Combine(tempDir, "self-loop.json"), """
+        {
+            "name" : "G",
+            "isDirected" : false,
+            "isWeighted" : false,
+            "vertices" : [
+                { "label" : "A", "x" : 0, "y" : 0 }
+            ],
+            "edges" : [
+                { "from": "A", "to": "A", "weight": 1}
+            ]
+        }
+        """);
+
+        var storage = new JsonGraphStorage(tempDir);
+
+        var exception = Assert.Throws<GraphFileFormatException>(
+            () => storage.Load("self-loop.json")
+        );
+
+        Assert.IsType<GraphRuleException>(exception.InnerException);
+    }
+
+    [Fact]
+    public void JsonGraphStorage_LoadUnweightedGraph_NormalizesWeightToOne()
+    {
+        Directory.CreateDirectory(tempDir);
+        File.WriteAllText(Path.Combine(tempDir, "unweighted.json"), """
+            {
+            "name": "G",
+            "isDirected": false,
+            "isWeighted": false,
+            "vertices": [
+                { "label": "A", "x": 0, "y": 0 },
+                { "label": "B", "x": 10, "y": 20 }
+            ],
+            "edges": [
+                { "from": "A", "to": "B", "weight": 5 }
+            ]
+            }
+            """);
+
+        var storage = new JsonGraphStorage(tempDir);
+
+        var graph = storage.Load("unweighted.json");
+
+        Assert.False(graph.IsWeighted);
+        Assert.Equal(1, Assert.Single(graph.Edges).Weight);
+    }
+
+    [Fact]
+    public void JsonGraphStorage_MissingFile_ThrowsGraphFileFormatException()
+    {
+        Directory.CreateDirectory(tempDir);
+        var storage = new JsonGraphStorage(tempDir);
+
+        Assert.Throws<GraphFileFormatException>(
+            () => storage.Load("missing.json"));
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(tempDir))
         {
             Directory.Delete(tempDir, recursive: true);
         }
+    }
+
+    [Fact]
+    public void JsonGraphStorage_Exists_UsesSameNameRulesAsSaveAndLoad()
+    {
+        var storage = new JsonGraphStorage(tempDir);
+        Assert.False(storage.Exists("demo"));
+        var graph = new Graph("G", false, false);
+        graph.AddVertex("A", 0, 0);
+        storage.Save(graph, "demo");
+
+        Assert.True(storage.Exists("demo"));
+        Assert.True(storage.Exists(" demo.json "));
+        Assert.Throws<GraphFileNameException>(() => storage.Exists("../demo"));
     }
 }

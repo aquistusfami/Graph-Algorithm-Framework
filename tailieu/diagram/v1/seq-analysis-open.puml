@@ -1,0 +1,36 @@
+@startuml seq-analysis-open
+!include ../style.puml
+hide footbox
+autonumber
+
+actor "Người dùng" as User
+boundary "Giao diện\nmở đồ thị" as UI
+control "ĐK mở\nđồ thị" as Open
+control "ĐK soạn\nđồ thị" as Editor
+boundary "Giao tiếp\nkho đồ thị" as Storage
+entity "Đồ thị" as Graph
+
+User -> UI : chọn Mở đồ thị
+UI -> Open : lấy danh sách tệp
+Open -> Storage : liệt kê tệp đồ thị
+Storage --> UI : danh sách tệp
+User -> UI : chọn tệp cần mở
+UI -> Editor : kiểm tra thay đổi chưa lưu
+opt Có thay đổi chưa lưu
+  UI <-> User : cảnh báo & nhận xác nhận thay thế
+end
+UI -> Open : yêu cầu mở tệp
+Open -> Editor : kiểm tra không có phiên chạy
+alt Đang có phiên chạy
+  Open --> UI : từ chối mở, yêu cầu kết thúc phiên
+else Không có phiên chạy
+  Open -> Storage : đọc tệp & kiểm tra định dạng JSON
+  Storage -> Graph : dựng đồ thị & kiểm tra quy tắc
+  alt Lỗi đọc, sai JSON, thiếu trường hoặc vi phạm quy tắc
+    Storage --> UI : báo lỗi, giữ nguyên đồ thị cũ
+  else Đồ thị hợp lệ
+    Open -> Editor : thay đồ thị hiện tại & xóa cờ chưa lưu
+    Open --> UI : vẽ lại đồ thị vừa mở
+  end
+end
+@enduml

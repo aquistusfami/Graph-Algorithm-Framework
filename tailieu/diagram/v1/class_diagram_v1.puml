@@ -1,0 +1,171 @@
+@startuml class_diagram_v1
+!include ../style.puml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #222222
+skinparam ClassBorderColor #222222
+skinparam ClassBackgroundColor #FFFFFF
+skinparam PackageBorderColor #555555
+skinparam PackageBackgroundColor #FAFAFA
+skinparam nodesep 25
+skinparam ranksep 35
+top to bottom direction
+
+package Core {
+  interface IReadOnlyGraph {
+    + Name : string {readOnly}
+    + IsDirected : bool {readOnly}
+    + IsWeighted : bool {readOnly}
+    + Vertices : IReadOnlyList<Vertex> {readOnly}
+    + Edges : IReadOnlyList<Edge> {readOnly}
+    + IsEmpty() : bool
+  }
+
+  class Graph {
+    - vertices : List<Vertex>
+    - edges : List<Edge>
+    + Name : string {readOnly}
+    + IsDirected : bool {readOnly}
+    + IsWeighted : bool {readOnly}
+    + Vertices : IReadOnlyList<Vertex> {readOnly}
+    + Edges : IReadOnlyList<Edge> {readOnly}
+    + Graph(name: string, isDirected: bool, isWeighted: bool)
+    + AddVertex(x: double, y: double) : string
+    + AddVertex(label: string, x: double, y: double) : void
+    + RemoveVertex(label: string) : void
+    + MoveVertex(label: string, x: double, y: double) : void
+    + AddEdge(from: string, to: string, weight: double) : void
+    + RemoveEdge(from: string, to: string) : void
+    + SetEdgeWeight(from: string, to: string, weight: double) : void
+    + IsEmpty() : bool
+    - GenerateVertexLabel() : string
+  }
+
+  class Vertex {
+    + Label : string {readOnly}
+    + X : double {readOnly}
+    + Y : double {readOnly}
+    ~ MoveTo(x: double, y: double) : void
+  }
+
+  class Edge {
+    + From : Vertex {readOnly}
+    + To : Vertex {readOnly}
+    + Weight : double {readOnly}
+    ~ SetWeight(weight: double) : void
+  }
+
+  class GraphRuleException
+  class RunRuleException
+}
+
+package Application {
+  class GraphEditorController {
+    - currentGraph : Graph
+    - hasUnsavedChanges : bool
+    - runController : AlgorithmRunController
+    + CurrentGraph : IReadOnlyGraph {readOnly}
+    + HasUnsavedChanges : bool {readOnly}
+    + NewGraph(name: string, isDirected: bool, isWeighted: bool) : void
+    + AddVertex(x: double, y: double) : void
+    + RemoveVertex(label: string) : void
+    + MoveVertex(label: string, x: double, y: double) : void
+    + AddEdge(from: string, to: string, weight: double) : void
+    + RemoveEdge(from: string, to: string) : void
+    + SetEdgeWeight(from: string, to: string, weight: double) : void
+    + ReplaceGraph(graph: Graph) : void
+    + MarkSaved() : void
+    + EnsureCanEdit() : void
+  }
+
+  class SaveGraphController {
+    - storage : IGraphStorage
+    - editor : GraphEditorController
+    + Save(fileName: string) : void
+    + FileExists(fileName: string) : bool
+  }
+
+  class OpenGraphController {
+    - storage : IGraphStorage
+    - editor : GraphEditorController
+    + Open(fileName: string) : void
+    + ListFiles() : IReadOnlyList<string>
+  }
+
+  class AlgorithmRunController {
+    - defaultRunSpeed : double
+    - syncRoot : object
+    + HasSession : bool {readOnly}
+  }
+
+  interface IGraphStorage {
+    + Save(graph: IReadOnlyGraph, fileName: string) : void
+    + Load(fileName: string) : Graph
+    + Exists(fileName: string) : bool
+    + ListFiles() : IReadOnlyList<string>
+  }
+
+  class GraphFileFormatException
+  class GraphFileNameException
+  class GraphStorageException
+}
+
+package Infrastructure {
+  class JsonGraphStorage {
+    - dataDirectory : string
+    + JsonGraphStorage(dataDirectory: string)
+    + Save(graph: IReadOnlyGraph, fileName: string) : void
+    + Load(fileName: string) : Graph
+    + Exists(fileName: string) : bool
+    + ListFiles() : IReadOnlyList<string>
+    - ResolvePath(fileName: string) : string
+  }
+
+  class AppConfiguration {
+    + DataDirectory : string {readOnly}
+    + DefaultRunSpeed : double {readOnly}
+    {static} + Load(path: string) : ConfigurationLoadResult
+  }
+
+  class ConfigurationLoadResult {
+    + Configuration : AppConfiguration {readOnly}
+    + Warnings : IReadOnlyList<string> {readOnly}
+  }
+}
+
+Graph ..|> IReadOnlyGraph
+Graph *-- "0..*" Vertex
+Graph *-- "0..*" Edge
+Edge --> "1" Vertex : from
+Edge --> "1" Vertex : to
+Graph ..> GraphRuleException : throws
+
+GraphEditorController --> "1" Graph : currentGraph
+GraphEditorController --> "1" AlgorithmRunController
+GraphEditorController ..> RunRuleException : throws
+
+SaveGraphController --> "1" IGraphStorage
+SaveGraphController --> "1" GraphEditorController
+OpenGraphController --> "1" IGraphStorage
+OpenGraphController --> "1" GraphEditorController
+
+JsonGraphStorage ..|> IGraphStorage
+JsonGraphStorage ..> Graph : creates
+JsonGraphStorage ..> GraphFileFormatException : throws
+JsonGraphStorage ..> GraphFileNameException : throws
+JsonGraphStorage ..> GraphStorageException : throws
+
+ConfigurationLoadResult --> "1" AppConfiguration
+
+SaveGraphController -[hidden]right- OpenGraphController
+GraphEditorController -[hidden]right- IGraphStorage
+GraphFileFormatException -[hidden]down- GraphFileNameException
+GraphFileNameException -[hidden]down- GraphStorageException
+IGraphStorage -[hidden]down- GraphFileFormatException
+JsonGraphStorage -[hidden]right- ConfigurationLoadResult
+JsonGraphStorage -[hidden]down- AppConfiguration
+IReadOnlyGraph -[hidden]right- Graph
+Graph -[hidden]right- GraphRuleException
+GraphRuleException -[hidden]down- RunRuleException
+@enduml

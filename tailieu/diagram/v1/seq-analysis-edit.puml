@@ -1,0 +1,28 @@
+@startuml seq-analysis-edit
+!include ../style.puml
+hide footbox
+autonumber
+
+actor "Người dùng" as User
+boundary "Giao diện\nsoạn đồ thị" as UI
+control "ĐK soạn\nđồ thị" as Editor
+control "ĐK chạy\nthuật toán" as Run
+entity "Đồ thị" as Graph
+entity "Đỉnh / Cạnh" as Elem
+
+User -> UI : thực hiện thao tác soạn\n(tạo mới, thêm/sửa/xóa đỉnh, cạnh)
+UI -> Editor : gửi yêu cầu soạn
+Editor -> Run : kiểm tra có phiên chạy không
+alt Đang có phiên chạy
+  Editor --> UI : báo lỗi, yêu cầu kết thúc phiên
+else Không có phiên chạy
+  Editor -> Graph : áp dụng thao tác & kiểm tra quy tắc
+  Graph -> Elem : tạo hoặc cập nhật đỉnh / cạnh
+  alt Vi phạm quy tắc đồ thị / đỉnh / cạnh
+    Graph --> UI : báo lỗi, giữ nguyên đồ thị
+  else Thao tác hợp lệ
+    Editor -> Editor : cập nhật cờ đã sửa chưa lưu
+    Editor --> UI : vẽ lại đồ thị hiện tại
+  end
+end
+@enduml
