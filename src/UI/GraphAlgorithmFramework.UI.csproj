@@ -18,6 +18,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="config.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Application\GraphAlgorithmFramework.Application.csproj" />
     <ProjectReference Include="..\Infrastructure\GraphAlgorithmFramework.Infrastructure.csproj" />
   </ItemGroup>

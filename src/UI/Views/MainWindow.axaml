@@ -2,8 +2,185 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        mc:Ignorable="d"
+        d:DesignWidth="1200" d:DesignHeight="800"
         x:Class="GraphAlgorithmFramework.UI.MainWindow"
-        Title="GraphAlgorithmFramework.UI">
-    Welcome to Avalonia!
+        Title="Đồ thị — Graph Algorithm Framework"
+        Width="1200" Height="800" MinWidth="860" MinHeight="600">
+
+    <Window.Styles>
+        <Style Selector="TextBlock.sectionTitle">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.secondary">
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="MinHeight" Value="36" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="24,20,24,12" RowSpacing="16">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">
+            <StackPanel Spacing="4">
+                <TextBlock Text="Đồ thị" FontSize="26" FontWeight="SemiBold" />
+                <TextBlock Classes="secondary" Text="Không gian soạn, lưu và mở đồ thị" />
+            </StackPanel>
+            <TextBlock Grid.Column="1" Text="v1.0" Classes="secondary"
+                       VerticalAlignment="Center" />
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnDefinitions="300,*" ColumnSpacing="20">
+            <TabControl x:Name="EditorTabs">
+                <TabItem Header="Soạn">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,16,12,16" Spacing="12">
+                            <TextBlock Text="Đồ thị mới" Classes="sectionTitle" />
+                            <StackPanel Spacing="4">
+                                <Label Content="Tên đồ thị" Target="{Binding #GraphNameTextBox}" />
+                                <TextBox x:Name="GraphNameTextBox" Text="Untitled"
+                                         PlaceholderText="Nhập tên đồ thị"
+                                         AutomationProperties.Name="Tên đồ thị mới" />
+                            </StackPanel>
+                            <StackPanel Spacing="4">
+                                <CheckBox x:Name="IsDirectedCheckBox" Content="Có hướng" />
+                                <CheckBox x:Name="IsWeightedCheckBox" Content="Có trọng số" />
+                            </StackPanel>
+                            <Button x:Name="NewGraphButton" Content="Tạo mới"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center" />
+                            <TextBlock Classes="secondary" FontSize="12"
+                                       Text="Hướng và chế độ trọng số được cố định khi tạo đồ thị." />
+
+                            <Separator Margin="0,8" />
+
+                            <TextBlock Text="Công cụ" Classes="sectionTitle" />
+                            <StackPanel Spacing="4">
+                                <RadioButton x:Name="SelectToolRadioButton" GroupName="EditorTool"
+                                             Content="Chọn / di chuyển đỉnh" IsChecked="True" />
+                                <RadioButton x:Name="AddVertexToolRadioButton" GroupName="EditorTool"
+                                             Content="Thêm đỉnh" />
+                            </StackPanel>
+                            <TextBlock x:Name="SelectedVertexText" Classes="secondary"
+                                       Text="Chưa chọn đỉnh nào." />
+                            <Button x:Name="RemoveVertexButton" Content="Xóa đỉnh đã chọn"
+                                    IsEnabled="False" HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center" />
+
+                            <Separator Margin="0,8" />
+
+                            <TextBlock Text="Cạnh" Classes="sectionTitle" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <StackPanel Spacing="4">
+                                    <Label Content="Đỉnh đầu" Target="{Binding #FromVertexComboBox}" />
+                                    <ComboBox x:Name="FromVertexComboBox" PlaceholderText="Chọn đỉnh"
+                                              AutomationProperties.Name="Đỉnh đầu của cạnh" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="4">
+                                    <Label Content="Đỉnh cuối" Target="{Binding #ToVertexComboBox}" />
+                                    <ComboBox x:Name="ToVertexComboBox" PlaceholderText="Chọn đỉnh"
+                                              AutomationProperties.Name="Đỉnh cuối của cạnh" />
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Spacing="4">
+                                <Label Content="Trọng số" Target="{Binding #EdgeWeightInput}" />
+                                <NumericUpDown x:Name="EdgeWeightInput" Value="1" Increment="1"
+                                               IsEnabled="False"
+                                               AutomationProperties.Name="Trọng số cạnh" />
+                                <TextBlock Classes="secondary" FontSize="12"
+                                           Text="Đồ thị không trọng số luôn dùng trọng số 1." />
+                            </StackPanel>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <Button x:Name="AddEdgeButton" Content="Thêm cạnh" IsEnabled="False"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                                <Button x:Name="RemoveEdgeButton" Grid.Column="1" Content="Xóa cạnh"
+                                        IsEnabled="False" HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Center" />
+                            </Grid>
+                            <Button x:Name="SetEdgeWeightButton" Content="Đổi trọng số"
+                                    IsEnabled="False" HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <TabItem Header="Lưu / mở">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,16,12,16" Spacing="12">
+                            <TextBlock Text="Lưu đồ thị" Classes="sectionTitle" />
+                            <StackPanel Spacing="4">
+                                <Label Content="Tên tệp" Target="{Binding #FileNameTextBox}" />
+                                <TextBox x:Name="FileNameTextBox" PlaceholderText="Ví dụ: do-thi.json"
+                                         AutomationProperties.Name="Tên tệp lưu đồ thị" />
+                            </StackPanel>
+                            <TextBlock Classes="secondary" FontSize="12"
+                                       Text="Chỉ nhập tên tệp, không kèm đường dẫn. Phần mở rộng .json được thêm tự động." />
+                            <Button x:Name="SaveGraphButton" Content="Lưu đồ thị"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+
+                            <Separator Margin="0,8" />
+
+                            <TextBlock Text="Mở đồ thị" Classes="sectionTitle" />
+                            <TextBlock Classes="secondary" Text="Các tệp trong thư mục dữ liệu" />
+                            <ListBox x:Name="GraphFilesListBox" MinHeight="160" MaxHeight="280"
+                                     AutomationProperties.Name="Danh sách tệp đồ thị" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <Button x:Name="RefreshFilesButton" Content="Làm mới"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                                <Button x:Name="OpenGraphButton" Grid.Column="1" Content="Mở tệp"
+                                        IsEnabled="False" HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Center" />
+                            </Grid>
+                            <TextBlock x:Name="DataDirectoryText" Classes="secondary"
+                                       FontSize="12" Text="Thư mục dữ liệu: chưa tải cấu hình." />
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+
+            <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="12">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                    <StackPanel Spacing="4">
+                        <TextBlock x:Name="GraphTitleText" Text="Untitled"
+                                   FontSize="20" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="GraphTypeText" Text="Vô hướng · Không trọng số"
+                                   Classes="secondary" />
+                    </StackPanel>
+                    <TextBlock x:Name="UnsavedChangesText" Grid.Column="1" Text="Chưa lưu thay đổi"
+                               IsVisible="False" VerticalAlignment="Center" />
+                </Grid>
+
+                <Border Grid.Row="1" BorderThickness="1" CornerRadius="8" ClipToBounds="True"
+                        BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                        Background="{DynamicResource ControlFillColorDefaultBrush}">
+                    <Grid>
+                        <Canvas x:Name="GraphCanvas" Background="Transparent" ClipToBounds="True"
+                                Focusable="True" AutomationProperties.Name="Vùng vẽ đồ thị" />
+                        <StackPanel x:Name="EmptyGraphHint" IsHitTestVisible="False"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    MaxWidth="340" Margin="24" Spacing="8">
+                            <TextBlock Text="Đồ thị đang trống" FontSize="20" FontWeight="SemiBold"
+                                       TextAlignment="Center" TextWrapping="Wrap" />
+                            <TextBlock Classes="secondary" TextAlignment="Center"
+                                       Text="Chọn Thêm đỉnh, rồi bấm vào vùng vẽ để đặt đỉnh đầu tiên." />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <TextBlock x:Name="StatusText" Text="Chọn công cụ để bắt đầu soạn đồ thị."
+                       Classes="secondary" FontSize="12" AutomationProperties.LiveSetting="Polite" />
+            <TextBlock x:Name="GraphCountsText" Grid.Column="1" Text="0 đỉnh · 0 cạnh"
+                       Classes="secondary" FontSize="12" />
+        </Grid>
+    </Grid>
 </Window>

@@ -166,6 +166,8 @@ build theo phân tầng: Application, Core,Infrastructure, UI, Tests.
 - 8/12/2026:
   - Thêm `IGraphStorage.Exists(fileName)` (hiện thực qua `ResolvePath` + `File.Exists` trong `JsonGraphStorage`) và `SaveGraphController.FileExists(fileName)` để kiểm tra trùng tệp trước khi hỏi xác nhận ghi đè.
   - `JsonGraphStorage.ListFiles` bọc `IOException`/`UnauthorizedAccessException` vào `GraphStorageException` thống nhất với `Save`.
+  - Hoàn thiện UI v1.0 (`App.axaml.cs`, `MainWindow.axaml.cs`, `GraphRenderer`, `ConfirmDialog`) và thêm tệp cấu hình mẫu `src/UI/config.json` (tự sao chép vào thư mục đầu ra khi build).
+  - Quyết định kéo đỉnh ở UI: mỗi sự kiện `PointerMoved` khi đang kéo gọi ngay `GraphEditorController.MoveVertex`, nên chỉ cần bắt đầu kéo là bật cờ `HasUnsavedChanges`.
 
 ## Biểu đồ tuần tự v1.0
 
@@ -187,7 +189,7 @@ Các sơ đồ bao gồm luồng chính, hủy xác nhận và lỗi. Những b�
 - Lỗi làm mới danh sách sau khi lưu không biến lần lưu thành thất bại.
 - `EnsureCanEdit()` đã có trong luồng mở, nhưng `HasSession` hiện luôn trả `false`; nhánh có phiên chạy được kiểm chứng ở v1.1.
 
-Phạm vi đây là các sơ đồ cho v1.0; `seq-design-save.puml` sẽ được cập nhật bước gọi `FileExists()` sau khi hoàn tất xử lý sự kiện lưu ở UI.
+Phạm vi đây là các sơ đồ cho v1.0, đã cập nhật khớp thứ tự gọi thật ở UI (`FileExists` → `ConfirmDialog` → `Save` → `MarkSaved` → `ListFiles`).
 Xuất PDF (không giữ tệp `.svg` trung gian) từ thư mục `tailieu/diagram/v1/` bằng:
 
 ```sh

@@ -1,0 +1,17 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="GraphAlgorithmFramework.UI.ConfirmDialog"
+        Title="Xác nhận"
+        Width="380" SizeToContent="Height"
+        CanResize="False" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="24" Spacing="20">
+        <TextBlock x:Name="MessageText" TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
+            <Button x:Name="CancelButton" Content="Hủy" MinWidth="88" IsCancel="True"
+                    HorizontalContentAlignment="Center" />
+            <Button x:Name="ConfirmButton" Content="Đồng ý" MinWidth="88" IsDefault="True"
+                    Classes="accent" HorizontalContentAlignment="Center" />
+        </StackPanel>
+    </StackPanel>
+</Window>
