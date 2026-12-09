@@ -32,8 +32,10 @@ alt HasSession == true
   Open --> UI : RunRuleException
 else HasSession == false
   Editor --> Open : cho phép
-  deactivate Editor
+end
+deactivate Editor
 
+opt HasSession == false
   Open -> Storage : Load(fileName)
   activate Storage
   Storage -> Storage : ResolvePath(fileName)
@@ -55,14 +57,17 @@ else HasSession == false
         Open --> UI : GraphFileFormatException
       else Dựng đồ thị thành công
         Storage --> Open : graph
-        deactivate Storage
-        Open -> Editor : ReplaceGraph(graph)
-        activate Editor
-        Editor --> Open : currentGraph = graph;\nhasUnsavedChanges = false
-        deactivate Editor
-        Open --> UI : hoàn tất mở
       end
     end
+  end
+  deactivate Storage
+
+  opt Load thành công
+    Open -> Editor : ReplaceGraph(graph)
+    activate Editor
+    Editor --> Open : currentGraph = graph;\nhasUnsavedChanges = false
+    deactivate Editor
+    Open --> UI : hoàn tất mở
   end
 end
 deactivate Open

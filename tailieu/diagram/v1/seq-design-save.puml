@@ -18,70 +18,70 @@ activate Storage
 Storage -> Storage : ResolvePath(fileName)
 alt Tên tệp không hợp lệ
   Storage --> Save : throw GraphFileNameException
-  Save --> UI : GraphFileNameException
+  Save --> UI : GraphFileNameException (dừng)
 else Tên tệp hợp lệ
   Storage --> Save : bool exists
-  deactivate Storage
   Save --> UI : exists
+end
+deactivate Storage
+deactivate Save
+
+opt Tên tệp hợp lệ && exists == true
+  UI -> Dialog : ShowDialog<bool>(this)
+  activate Dialog
+  Dialog --> UI : bool overwrite
+  deactivate Dialog
+end
+
+alt Tên tệp hợp lệ && (không trùng || overwrite == true)
+  UI -> Save : Save(fileName)
+  activate Save
+  Save -> Editor : CurrentGraph
+  activate Editor
+  Editor --> Save : graph
+  deactivate Editor
+
+  Save -> Graph : IsEmpty()
+  activate Graph
+  Graph --> Save : bool
+  deactivate Graph
+
+  alt graph.IsEmpty() == true
+    Save --> UI : throw GraphRuleException
+  else Có ít nhất 1 đỉnh
+    Save -> Storage : Save(graph, fileName)
+    activate Storage
+    Storage -> Storage : ResolvePath & ghi .tmp rồi File.Move(overwrite: true)
+    alt Lỗi IO / UnauthorizedAccess
+      Storage -> Storage : xóa tệp .tmp nếu tồn tại
+      Storage --> Save : throw GraphStorageException
+      Save --> UI : GraphStorageException
+    else Ghi thành công
+      Storage --> Save : trả về
+      Save -> Editor : MarkSaved()
+      activate Editor
+      Editor --> Save : hasUnsavedChanges = false
+      deactivate Editor
+      Save --> UI : hoàn tất lưu
+    end
+    deactivate Storage
+  end
   deactivate Save
 
-  opt exists == true
-    UI -> Dialog : ShowDialog<bool>(this)
-    activate Dialog
-    Dialog --> UI : bool overwrite
-    deactivate Dialog
-  end
-
-  alt Người dùng hủy ghi đè (overwrite == false)
-    UI -> UI : dừng, giữ nguyên cờ chưa lưu
-  else Lưu mới hoặc đồng ý ghi đè
-    UI -> Save : Save(fileName)
-    activate Save
-    Save -> Editor : CurrentGraph
-    activate Editor
-    Editor --> Save : graph
-    deactivate Editor
-
-    Save -> Graph : IsEmpty()
-    activate Graph
-    Graph --> Save : bool
-    deactivate Graph
-
-    alt graph.IsEmpty() == true
-      Save --> UI : throw GraphRuleException
-    else Có ít nhất 1 đỉnh
-      Save -> Storage : Save(graph, fileName)
-      activate Storage
-      Storage -> Storage : ResolvePath & ghi .tmp rồi File.Move(overwrite: true)
-      alt Lỗi IO / UnauthorizedAccess
-        Storage -> Storage : xóa tệp .tmp nếu tồn tại
-        Storage --> Save : throw GraphStorageException
-        Save --> UI : GraphStorageException
-      else Ghi thành công
-        Storage --> Save : trả về
-        deactivate Storage
-        Save -> Editor : MarkSaved()
-        activate Editor
-        Editor --> Save : hasUnsavedChanges = false
-        deactivate Editor
-        Save --> UI : hoàn tất lưu
-        deactivate Save
-
-        UI -> Open : ListFiles() [try/catch riêng]
-        activate Open
-        Open -> Storage : ListFiles()
-        activate Storage
-        alt Lỗi đọc thư mục
-          Storage --> Open : throw GraphStorageException
-          Open --> UI : bỏ qua lỗi hiển thị, giữ kết quả đã lưu
-        else Thành công
-          Storage --> Open : IReadOnlyList<string>
-          deactivate Storage
-          Open --> UI : cập nhật danh sách tệp
-          deactivate Open
-        end
-      end
+  opt Lưu thành công
+    UI -> Open : ListFiles() [try/catch riêng]
+    activate Open
+    Open -> Storage : ListFiles()
+    activate Storage
+    alt Lỗi đọc thư mục
+      Storage --> Open : throw GraphStorageException
+      Open --> UI : bỏ qua lỗi hiển thị, giữ kết quả đã lưu
+    else Thành công
+      Storage --> Open : IReadOnlyList<string>
+      Open --> UI : cập nhật danh sách tệp
     end
+    deactivate Storage
+    deactivate Open
   end
 end
 @enduml

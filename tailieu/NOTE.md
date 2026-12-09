@@ -166,7 +166,7 @@ build theo phân tầng: Application, Core,Infrastructure, UI, Tests.
 - 8/12/2026:
   - Thêm `IGraphStorage.Exists(fileName)` (hiện thực qua `ResolvePath` + `File.Exists` trong `JsonGraphStorage`) và `SaveGraphController.FileExists(fileName)` để kiểm tra trùng tệp trước khi hỏi xác nhận ghi đè.
   - `JsonGraphStorage.ListFiles` bọc `IOException`/`UnauthorizedAccessException` vào `GraphStorageException` thống nhất với `Save`.
-  - Hoàn thiện UI v1.0 (`App.axaml.cs`, `MainWindow.axaml.cs`, `GraphRenderer`, `ConfirmDialog`) và thêm tệp cấu hình mẫu `src/UI/config.json` (tự sao chép vào thư mục đầu ra khi build).
+  - Hoàn thiện UI v1.0 (`App.axaml.cs`, `MainWindow.axaml.cs`, `GraphRenderer`, `ConfirmDialog`) và thêm tệp cấu hình mẫu `src/UI/config.json` (tự sao chép vào thư mục đầu ra khi build; không đặt sẵn `dataDirectory` để mặc định dùng `SpecialFolder.ApplicationData`, tránh lỗi quyền ghi khi cài ứng dụng ở thư mục chỉ đọc).
   - Quyết định kéo đỉnh ở UI: mỗi sự kiện `PointerMoved` khi đang kéo gọi ngay `GraphEditorController.MoveVertex`, nên chỉ cần bắt đầu kéo là bật cờ `HasUnsavedChanges`.
 
 ## Biểu đồ tuần tự v1.0
