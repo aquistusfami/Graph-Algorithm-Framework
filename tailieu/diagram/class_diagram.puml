@@ -79,6 +79,23 @@ package Core {
   class DijkstraAlgorithm {
     - pseudocode: Pseudocode
   }
+  class StepRecorder <<internal>> {
+    - shadow: RunState
+    - pending: List<StepChange>
+    - steps: List<IStepCommand>
+    + StructureCount: int {readOnly}
+    + Steps: IReadOnlyList<IStepCommand> {readOnly}
+    + StepRecorder(vertexLabels: IEnumerable<string>)
+    + GetStatus(label: string): VertexStatus
+    + SetStructureName(name: string): void
+    + SetStatus(label: string, status: VertexStatus): void
+    + SetNote(label: string, note: string?): void
+    + SetHighlightedEdge(edge: (string, string)?): void
+    + InsertAt(index: int, item: string): void
+    + Enqueue(item: string): void
+    + RemoveAt(index: int): void
+    + CommitStep(pseudocodeLineIndex: int, explanation: string): void
+  }
   class AlgorithmRunOutcome {
     + Steps: IReadOnlyList<IStepCommand> {readOnly}
     + Result: RunResult {readOnly}
@@ -411,6 +428,9 @@ Step ..|> IStepCommand
 RunSession *-- "0..*" IStepCommand : steps
 Step *-- "0..*" StepChange : changes
 StepChange ..> RunState
+StepRecorder --> "1" RunState : shadow
+StepRecorder ..> Step
+StepRecorder ..> StepChange
 
 VertexNoteChange --|> StepChange
 VertexStatusChange --|> StepChange

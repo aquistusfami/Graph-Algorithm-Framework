@@ -220,10 +220,13 @@ plantuml -tsvg -pipe < seq-design-save.puml | rsvg-convert -f pdf -o seq-design-
 
 Quy ước chung cho 3 thuật toán:
 - Mã giả viết bằng tiếng Việt; `Pseudocode` đánh chỉ số `0`-based (`0..Count-1`), UI hiển thị `1..Count`.
-- Đỉnh kề của mỗi đỉnh luôn duyệt theo thứ tự nhãn tăng dần (`StringComparer.Ordinal`) để kết quả và unit test xác định.
+- Đỉnh kề của mỗi đỉnh luôn duyệt theo thứ tự nhãn tăng dần (`StringComparer.Ordinal`) qua lớp hỗ trợ `internal` `GraphAdjacency` để kết quả và unit test xác định.
+- Với thuật toán có `RequiresTarget = false` (BFS, DFS), nếu người dùng vẫn truyền `Target != null` thì bỏ qua, không báo lỗi.
+- Dùng lớp hỗ trợ `internal` `StepRecorder` (giữ một `RunState` bóng nội bộ để tự lấy `before`, áp ngay lên bản bóng và đánh số bước `1..n` liên tiếp) dùng chung cho cả BFS, DFS và Dijkstra nhằm tránh sai lệch cặp `before`/`after` khi `Undo`.
 
 ### BFS (`BfsAlgorithm`, `RequiresTarget = false`, trả `TraversalResult`)
 - Tên cấu trúc: `Hàng đợi (Queue)` · Ghi chú đỉnh: thứ tự duyệt (`#1`, `#2`, ...).
+- Ánh xạ bước gọn (không sinh bước trống cho hai dòng tiêu đề vòng lặp `1` và `3`): `0` (khởi tạo `Hàng đợi (Queue)`, `s -> Queued`, `Enqueue(s)`), `2` (bỏ cạnh nổi bật, `RemoveAt(0)`, `u -> Visiting`, ghi chú `#k`), `4` (tô sáng cạnh `(u, v)` và kiểm tra `v` chưa xét hay bỏ qua), `5` (nếu `v` là `Unvisited`: `v -> Queued`, `Enqueue(v)`), `6` (bỏ cạnh nổi bật, `u -> Finished`).
 - Các dòng mã giả (`0..6`):
   - `0`: `Khởi tạo hàng đợi Q rỗng; đánh dấu s là Đang chờ, đưa s vào Q`
   - `1`: `Lặp khi Q khác rỗng:`
