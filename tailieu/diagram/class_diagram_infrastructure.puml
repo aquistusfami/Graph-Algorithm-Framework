@@ -1,0 +1,7 @@
+@startuml class_diagram_infrastructure
+!include class_diagram.puml
+remove Core
+remove Application
+remove UI
+remove Exception
+@enduml

@@ -24,7 +24,7 @@ UI -> Run : yêu cầu tạo phiên chạy (đồ thị, thuật toán, tham s�
 alt Đang có phiên chạy
   Run --> UI : từ chối, yêu cầu dừng phiên cũ
 else Chưa có phiên chạy
-  Run -> RunSession : tạo phiên chạy (đồ thị, thuật toán, tham số)
+  Run -> RunSession : tạo phiên chạy (đồ thị, thuật toán, tham số, tốc độ mặc định)
   RunSession -> Algo : kiểm tra đầu vào
   Algo -> Graph : đọc đỉnh và cạnh
   alt Đầu vào không hợp lệ

@@ -1,13 +1,41 @@
-' Font và kiểu dùng chung cho sơ đồ lớp, use case và tuần tự.
+' Font và kiểu dùng chung chuẩn UML cho sơ đồ lớp, use case, phân tầng và tuần tự.
 skinparam defaultFontName Arial
 skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam roundCorner 4
 skinparam ArrowColor #222222
+
+' Sơ đồ lớp, gói, thành phần
+skinparam classAttributeIconSize 0
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassHeaderBackgroundColor #F4F6F8
+skinparam ClassBorderColor #222222
+skinparam StereotypeCBackgroundColor #E9EEF2
+skinparam StereotypeABackgroundColor #E9EEF2
+skinparam StereotypeIBackgroundColor #E9EEF2
+skinparam StereotypeEBackgroundColor #E9EEF2
+skinparam PackageBackgroundColor #FAFAFA
+skinparam PackageBorderColor #555555
+skinparam ComponentBackgroundColor #FFFFFF
+skinparam ComponentBorderColor #222222
+
+' Sơ đồ use case
+skinparam UsecaseBackgroundColor #F4F6F8
+skinparam UsecaseBorderColor #222222
+skinparam RectangleBackgroundColor #FFFFFF
+skinparam RectangleBorderColor #555555
+
+' Sơ đồ tuần tự & BCE
 skinparam ParticipantBackgroundColor #F4F6F8
 skinparam ParticipantBorderColor #222222
 skinparam ActorBackgroundColor #F4F6F8
 skinparam ActorBorderColor #222222
+skinparam BoundaryBackgroundColor #F4F6F8
+skinparam BoundaryBorderColor #222222
+skinparam ControlBackgroundColor #F4F6F8
+skinparam ControlBorderColor #222222
+skinparam EntityBackgroundColor #F4F6F8
+skinparam EntityBorderColor #222222
 skinparam SequenceLifeLineBorderColor #666666
 skinparam SequenceGroupBorderColor #444444
 skinparam SequenceGroupHeaderFontColor #111111

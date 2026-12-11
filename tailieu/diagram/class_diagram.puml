@@ -1,5 +1,8 @@
 @startuml class_diagram
 !include style.puml
+skinparam nodesep 25
+skinparam ranksep 35
+top to bottom direction
 
 package Core {
   class Graph {
@@ -51,12 +54,12 @@ package Core {
 
   interface IReadOnlyGraph
   {
-    Name : string
-    IsDirected : bool
-    IsWeighted : bool
-    Vertices : IReadOnlyList<Vertex>
-    Edges : IReadOnlyList<Edge>
-    IsEmpty() : bool
+    + Name : string {readOnly}
+    + IsDirected : bool {readOnly}
+    + IsWeighted : bool {readOnly}
+    + Vertices : IReadOnlyList<Vertex> {readOnly}
+    + Edges : IReadOnlyList<Edge> {readOnly}
+    + IsEmpty() : bool
   }
 
   interface IGraphAlgorithm {
@@ -79,9 +82,12 @@ package Core {
   class AlgorithmRunOutcome {
     + Steps: IReadOnlyList<IStepCommand> {readOnly}
     + Result: RunResult {readOnly}
+    + AlgorithmRunOutcome(steps: IReadOnlyList<IStepCommand>, result: RunResult)
   }
   class Pseudocode {
     - lines: List<string>
+    + Lines: IReadOnlyList<string> {readOnly}
+    + Pseudocode(lines: IEnumerable<string>)
     + GetLine(index: int): string
     + IsValidLine(index: int): bool
   }
@@ -91,12 +97,11 @@ package Core {
 
     + Source: string {readOnly}
     + Target: string? {readOnly}
+    + RunParameters(source: string, target: string?)
   }
 
   class RunSession {
-    - graph: IReadOnlyGraph
-    - algorithm: IGraphAlgorithm
-    - parameters: RunParameters
+    - pseudocode: Pseudocode
     - steps: IReadOnlyList<IStepCommand>
     - runState: RunState
     - position: int
@@ -107,9 +112,13 @@ package Core {
     + Status: RunSessionStatus {readOnly}
     + Result: RunResult {readOnly}
     + Position: int {readOnly}
+    + TotalSteps: int {readOnly}
+    + Speed: double {readOnly}
     + Pseudocode: Pseudocode {readOnly}
+    + RunSession(graph: IReadOnlyGraph, algorithm: IGraphAlgorithm,\n parameters: RunParameters, speed: double)
     + Next(): void
     + Previous(): void
+    + AdvanceAutomatically(): bool
     + CanNext(): bool
     + CanPrevious(): bool
     + GetCurrentStep(): IStepCommand?
@@ -132,12 +141,13 @@ package Core {
     + StructureName: string
     + StructureContents: IReadOnlyList<string>
 
-    ~SetStructureName(name: string): void
-    ~SetVertexStatus(label: string, status: VertexStatus): void
-    ~SetVertexNote(label: string, note: string?): void
-    ~SetHighlightedEdge(edge: (string, string)?): void
-    ~InsertItem(index: int, item: string): void
-    ~RemoveItemAt(index: int): void
+    ~ RunState(vertexLabels: IEnumerable<string>)
+    ~ SetStructureName(name: string): void
+    ~ SetVertexStatus(label: string, status: VertexStatus): void
+    ~ SetVertexNote(label: string, note: string?): void
+    ~ SetHighlightedEdge(edge: (string, string)?): void
+    ~ InsertItem(index: int, item: string): void
+    ~ RemoveItemAt(index: int): void
   }
   interface IStepCommand {
     + Number: int {readOnly}
@@ -153,6 +163,7 @@ package Core {
     + Number: int {readOnly}
     + PseudocodeLineIndex: int {readOnly}
     + Explanation: string {readOnly}
+    + Step(number: int, pseudocodeLineIndex: int, explanation: string, changes: IReadOnlyList<StepChange>)
     + Execute(state: RunState): void
     + Undo(state: RunState): void
   }
@@ -282,6 +293,7 @@ package Application {
 
   class AlgorithmSelectionController {
     - algorithms: List<IGraphAlgorithm>
+    + AlgorithmSelectionController(algorithms: IEnumerable<IGraphAlgorithm>)
     + GetAlgorithms(): IReadOnlyList<IGraphAlgorithm>
     + CreateParameters(source: string, target: string?): RunParameters
   }
@@ -295,17 +307,17 @@ package Application {
     + CreateSession(graph: IReadOnlyGraph, algorithm: IGraphAlgorithm, parameters: RunParameters): void
     + GetRunState(): RunStateSnapshot?
     + EndSession(): void
-    + GetResult(): RunResult
     + Next(): void
     + Previous(): void
-    + Start(): void
+    + Start(): double
     + Pause(): void
-    + SetSpeed(speed: double): void
-    ~ AdvanceAutomatically(): void
+    + SetSpeed(speed: double): bool
+    {method} ~ AdvanceAutomatically(): (advanced: bool, shouldStopTimer: bool)
   }
 
   class RunStateSnapshot {
     + Position: int {readOnly}
+    + TotalSteps: int {readOnly}
     + Status: RunSessionStatus {readOnly}
     + VertexStatuses: IReadOnlyDictionary<string, VertexStatus> {readOnly}
     + VertexNotes: IReadOnlyDictionary<string, string> {readOnly}
@@ -315,13 +327,13 @@ package Application {
     + PseudocodeLines: IReadOnlyList<string> {readOnly}
     + HighlightedLine: int? {readOnly}
     + Explanation: string {readOnly}
+    + ResultSummary: string? {readOnly}
   }
 
   class RunSessionController {
     - runController: AlgorithmRunController
     - timer: System.Threading.Timer?
     - timerGeneration: long
-    + IsPlaying: bool {readOnly}
 
     + RunSessionController(runController: AlgorithmRunController)
     + StateChanged: event EventHandler
@@ -381,10 +393,11 @@ DijkstraAlgorithm ..|> IGraphAlgorithm
 TraversalResult --|> RunResult
 PathResult --|> RunResult
 
-RunSession --> IReadOnlyGraph
-RunSession --> RunParameters
+RunSession ..> IReadOnlyGraph
+RunSession ..> RunParameters
+RunSession ..> IGraphAlgorithm
+RunSession --> "1" Pseudocode
 RunSession --> RunResult
-RunSession --> "1" IGraphAlgorithm : algorithm
 RunSession *-- "1" RunState
 AlgorithmSelectionController o-- "0..*" IGraphAlgorithm
 Graph *-- "0..*" Vertex
@@ -428,7 +441,9 @@ IGraphAlgorithm ..> RunParameters
 IGraphAlgorithm ..> Pseudocode
 
 Graph ..> GraphRuleException : throws
+IGraphAlgorithm ..> RunRuleException : throws
 RunSession ..> RunRuleException : throws
+AlgorithmRunController ..> RunRuleException : throws
 JsonGraphStorage ..> GraphFileFormatException : throws
 JsonGraphStorage ..> GraphFileNameException : throws
 JsonGraphStorage ..> GraphStorageException : throws

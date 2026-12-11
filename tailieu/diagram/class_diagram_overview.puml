@@ -1,0 +1,7 @@
+@startuml class_diagram_overview
+!include class_diagram.puml
+left to right direction
+hide members
+remove UI
+remove Exception
+@enduml

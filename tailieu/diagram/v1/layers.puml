@@ -1,13 +1,6 @@
 @startuml layers
 !include ../style.puml
-skinparam backgroundColor #FFFFFF
-skinparam shadowing false
 skinparam packageStyle rectangle
-skinparam ArrowColor #222222
-skinparam PackageBorderColor #222222
-skinparam PackageBackgroundColor #F8FAFC
-skinparam ClassBorderColor #444444
-skinparam ClassBackgroundColor #FFFFFF
 top to bottom direction
 
 package "UI" <<layer>> {

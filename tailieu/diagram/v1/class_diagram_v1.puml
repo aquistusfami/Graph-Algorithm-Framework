@@ -1,13 +1,5 @@
 @startuml class_diagram_v1
 !include ../style.puml
-skinparam backgroundColor #FFFFFF
-skinparam shadowing false
-skinparam classAttributeIconSize 0
-skinparam ArrowColor #222222
-skinparam ClassBorderColor #222222
-skinparam ClassBackgroundColor #FFFFFF
-skinparam PackageBorderColor #555555
-skinparam PackageBackgroundColor #FAFAFA
 skinparam nodesep 25
 skinparam ranksep 35
 top to bottom direction
