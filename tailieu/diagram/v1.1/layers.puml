@@ -1,0 +1,41 @@
+@startuml layers
+!include ../style.puml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam ArrowColor #222222
+skinparam PackageBorderColor #222222
+skinparam PackageBackgroundColor #F8FAFC
+skinparam ClassBorderColor #444444
+skinparam ClassBackgroundColor #FFFFFF
+top to bottom direction
+
+package "UI" <<layer>> {
+  [App (khởi tạo & ghép phụ thuộc)] as UIApp
+  [MainWindow (Avalonia)] as UIView
+}
+
+package "Application" <<layer>> {
+  [GraphEditorController\nSaveGraphController\nOpenGraphController\nAlgorithmRunController] as AppCtrl
+  [IGraphStorage\n(ngoại lệ tệp/lưu trữ)] as AppStorage
+}
+
+package "Infrastructure" <<layer>> {
+  [JsonGraphStorage] as InfraJson
+  [AppConfiguration\nConfigurationLoadResult] as InfraCfg
+}
+
+package "Core" <<layer>> {
+  [IReadOnlyGraph\nGraph, Vertex, Edge\nGraphRuleException, RunRuleException] as CoreDomain
+}
+
+UIView ..> AppCtrl : gọi nghiệp vụ
+UIApp ..> InfraJson : khởi tạo & tiêm\nqua IGraphStorage
+UIApp ..> InfraCfg : nạp cấu hình
+
+AppCtrl ..> AppStorage : dùng giao diện
+AppCtrl ..> CoreDomain : thao tác thực thể
+InfraJson ..|> AppStorage : hiện thực
+InfraJson ..> CoreDomain : dựng Graph
+
+@enduml

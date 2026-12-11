@@ -1,0 +1,86 @@
+@startuml seq-analysis-autoplay
+!include ../style.puml
+hide footbox
+autonumber
+
+actor "Người dùng" as User
+boundary "Giao diện\nđiều khiển & xem" as UI
+control "ĐK\nphiên chạy" as SessionCtl
+participant "Bộ đếm\nthời gian" as Timer
+control "ĐK chạy\nthuật toán" as Run
+control "ĐK xem\ntrạng thái" as State
+entity "Phiên chạy" as RunSession
+entity "Bước" as Step
+entity "Trạng thái\nchạy" as RunState
+
+group Lệnh Tự chạy / Tạm dừng / Đổi tốc độ / Dừng
+  User -> UI : chọn lệnh điều khiển phiên
+  UI -> SessionCtl : gửi lệnh (Tự chạy / Tạm dừng / Đổi tốc độ / Dừng)
+  SessionCtl -> Run : chuyển lệnh tới phiên hiện tại
+  alt Chưa có phiên chạy
+    Run --> SessionCtl : từ chối chưa có phiên
+    SessionCtl --> UI : báo lỗi chưa có phiên chạy
+  else Tự chạy
+    Run -> RunSession : kiểm tra chưa ở mốc n và chuyển sang Running
+    alt Đã ở mốc n
+      RunSession --> Run : đã ở bước cuối
+      Run --> SessionCtl : từ chối tự chạy
+      SessionCtl --> UI : thông báo đã ở bước cuối
+    else Hợp lệ
+      RunSession --> Run : trạng thái Running
+      Run --> SessionCtl : tốc độ hiện tại
+      SessionCtl -> Timer : bật bộ đếm theo tốc độ hiện tại
+    end
+  else Tạm dừng
+    Run -> RunSession : nếu đang Running thì chuyển sang Paused\n(Ready/Paused giữ nguyên, không báo lỗi)
+    RunSession --> Run : hoàn tất
+    Run --> SessionCtl : hoàn tất
+    SessionCtl -> Timer : dừng bộ đếm thời gian (nếu đang chạy)
+  else Đổi tốc độ
+    Run -> RunSession : kiểm tra tốc độ (hữu hạn, > 0)
+    alt Tốc độ không hợp lệ
+      RunSession --> Run : từ chối tốc độ sai
+      Run --> SessionCtl : báo lỗi tốc độ
+      SessionCtl --> UI : báo lỗi, giữ tốc độ cũ
+    else Tốc độ hợp lệ
+      RunSession --> Run : đã cập nhật tốc độ
+      Run --> SessionCtl : hoàn tất (kèm trạng thái Running?)
+      opt Đang ở trạng thái Running
+        SessionCtl -> Timer : đặt lại nhịp theo tốc độ mới (bỏ nhịp cũ)
+      end
+    end
+  else Dừng phiên
+    Run -> RunSession : chuyển sang Stopped
+    RunSession --> Run : đã dừng
+    Run -> Run : xóa phiên hiện tại
+    Run --> SessionCtl : đã xóa phiên (mở lại quyền soạn, mở)
+    SessionCtl -> Timer : dừng bộ đếm thời gian
+  end
+end
+
+group Nhịp tự chạy (luồng bộ đếm thời gian)
+  Timer -> SessionCtl : kích hoạt nhịp tự chạy
+  SessionCtl -> Run : tiến tự động 1 bước (bỏ qua nếu nhịp cũ)
+  Run -> RunSession : kiểm tra còn bước kế
+  opt Còn bước kế
+    RunSession -> Step : áp dụng bước kế
+    Step -> RunState : cập nhật trạng thái chạy
+    opt Đã chạm mốc n
+      RunSession -> RunSession : chuyển trạng thái Running -> Paused
+    end
+    RunSession --> Run : đã tiến bước (kèm cờ chạm mốc n)
+    Run --> SessionCtl : hoàn tất nhịp
+    opt Đã chạm mốc n
+      SessionCtl -> Timer : dừng bộ đếm thời gian
+    end
+  end
+end
+
+opt Trạng thái phiên thay đổi
+  SessionCtl --> UI : thông báo thay đổi (chuyển lên luồng UI nếu từ bộ đếm)
+  UI -> State : yêu cầu cập nhật hiển thị
+  State -> Run : đọc bản sao trạng thái nhất quán (lấy kết quả nếu ở mốc n)
+  Run --> State : bản sao trạng thái (hoặc rỗng nếu đã dừng)
+  State --> UI : vẽ lại giao diện (vô hiệu hóa tới/lùi khi Running; dọn nếu đã dừng)
+end
+@enduml

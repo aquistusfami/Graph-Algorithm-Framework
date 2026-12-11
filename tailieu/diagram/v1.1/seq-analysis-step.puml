@@ -1,0 +1,49 @@
+@startuml seq-analysis-step
+!include ../style.puml
+hide footbox
+autonumber
+
+actor "Người dùng" as User
+boundary "Giao diện\nđiều khiển & xem" as UI
+control "ĐK\nphiên chạy" as SessionCtl
+control "ĐK chạy\nthuật toán" as Run
+control "ĐK xem\ntrạng thái" as State
+entity "Phiên chạy" as RunSession
+entity "Bước" as Step
+entity "Trạng thái\nchạy" as RunState
+
+User -> UI : bấm Tiến hoặc Lùi
+UI -> SessionCtl : yêu cầu tiến hoặc lùi 1 bước
+SessionCtl -> Run : yêu cầu tiến hoặc lùi thủ công
+
+alt Chưa có phiên chạy
+  Run --> SessionCtl : từ chối chưa có phiên
+  SessionCtl --> UI : báo lỗi chưa có phiên chạy
+else Đã có phiên chạy
+  Run -> RunSession : đọc trạng thái (Running?) và kiểm tra giới hạn 0..n
+  alt Đang ở trạng thái Running
+    RunSession --> Run : đang tự chạy
+    Run --> SessionCtl : từ chối thao tác thủ công
+    SessionCtl --> UI : báo đang tự chạy
+  else Chạm mốc 0 hoặc mốc n
+    RunSession --> Run : không thể tiến / lùi
+    Run --> SessionCtl : từ chối chạm giới hạn
+    SessionCtl --> UI : giữ nguyên vị trí
+  else Hợp lệ
+    RunSession -> Step : áp dụng (tiến) hoặc hoàn tác (lùi)
+    Step -> RunState : cập nhật đỉnh, ghi chú, cạnh, cấu trúc
+    RunSession --> Run : đã đổi vị trí
+    Run --> SessionCtl : hoàn tất
+
+    SessionCtl --> UI : thông báo thay đổi trạng thái
+    UI -> State : yêu cầu cập nhật hiển thị
+    State -> Run : đọc bản sao trạng thái nhất quán
+    Run --> State : bản sao trạng thái
+    opt Vị trí == n (bước cuối)
+      State -> Run : lấy kết quả chạy
+      Run --> State : tóm tắt kết quả cuối
+    end
+    State --> UI : vẽ lại đồ thị, bảng trạng thái, mã giả, giải thích và kết quả
+  end
+end
+@enduml

@@ -64,8 +64,8 @@ package Core {
     + RequiresTarget: bool
     + Pseudocode: Pseudocode {readOnly}
 
-    + ValidateInput(graph: Graph, parameters: RunParameters): void
-    + Run(graph: Graph, parameters: RunParameters): AlgorithmRunOutcome
+    + ValidateInput(graph: IReadOnlyGraph, parameters: RunParameters): void
+    + Run(graph: IReadOnlyGraph, parameters: RunParameters): AlgorithmRunOutcome
   }
   class BfsAlgorithm {
     - pseudocode: Pseudocode
@@ -94,7 +94,7 @@ package Core {
   }
 
   class RunSession {
-    - graph: Graph
+    - graph: IReadOnlyGraph
     - algorithm: IGraphAlgorithm
     - parameters: RunParameters
     - steps: IReadOnlyList<IStepCommand>
@@ -292,7 +292,7 @@ package Application {
     - syncRoot: object
     + AlgorithmRunController(defaultRunSpeed: double)
     + HasSession: bool {readOnly}
-    + CreateSession(graph: Graph, algorithm: IGraphAlgorithm, parameters: RunParameters): void
+    + CreateSession(graph: IReadOnlyGraph, algorithm: IGraphAlgorithm, parameters: RunParameters): void
     + GetRunState(): RunStateSnapshot?
     + EndSession(): void
     + GetResult(): RunResult
@@ -381,7 +381,7 @@ DijkstraAlgorithm ..|> IGraphAlgorithm
 TraversalResult --|> RunResult
 PathResult --|> RunResult
 
-RunSession --> Graph
+RunSession --> IReadOnlyGraph
 RunSession --> RunParameters
 RunSession --> RunResult
 RunSession --> "1" IGraphAlgorithm : algorithm
@@ -423,7 +423,7 @@ GraphEditorController --> AlgorithmRunController
 AlgorithmRunController --> "0..1" RunSession : currentSession
 RunSessionController --> AlgorithmRunController
 
-IGraphAlgorithm ..> Graph
+IGraphAlgorithm ..> IReadOnlyGraph
 IGraphAlgorithm ..> RunParameters
 IGraphAlgorithm ..> Pseudocode
 

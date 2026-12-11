@@ -1,0 +1,48 @@
+@startuml seq-analysis-start
+!include ../style.puml
+hide footbox
+autonumber
+
+actor "Người dùng" as User
+boundary "Giao diện\nchọn & chạy" as UI
+control "ĐK chọn\nthuật toán" as Select
+control "ĐK chạy\nthuật toán" as Run
+control "ĐK xem\ntrạng thái" as State
+entity "Phiên chạy" as RunSession
+entity "Thuật toán" as Algo
+entity "Đồ thị" as Graph
+
+User -> UI : mở phần chạy thuật toán
+UI -> Select : lấy danh sách thuật toán và thông tin cần đỉnh đích
+Select --> UI : danh sách thuật toán
+
+User -> UI : chọn thuật toán, đỉnh nguồn (đỉnh đích nếu cần), bấm Chạy
+UI -> Select : dựng tham số chạy
+Select --> UI : tham số chạy
+
+UI -> Run : yêu cầu tạo phiên chạy (đồ thị, thuật toán, tham số)
+alt Đang có phiên chạy
+  Run --> UI : từ chối, yêu cầu dừng phiên cũ
+else Chưa có phiên chạy
+  Run -> RunSession : tạo phiên chạy (đồ thị, thuật toán, tham số)
+  RunSession -> Algo : kiểm tra đầu vào
+  Algo -> Graph : đọc đỉnh và cạnh
+  alt Đầu vào không hợp lệ
+    Algo --> RunSession : báo đầu vào không hợp lệ
+    RunSession --> Run : từ chối khởi tạo phiên
+    Run --> UI : báo lỗi, không tạo phiên
+  else Đầu vào hợp lệ
+    RunSession -> Algo : chạy thuật toán trên đồ thị
+    Algo -> Graph : đọc đỉnh và cạnh
+    Algo --> RunSession : danh sách bước và kết quả chạy
+    RunSession -> RunSession : khởi tạo mốc 0 (mọi đỉnh chưa xét, cấu trúc rỗng)
+    RunSession --> Run : phiên chạy sẵn sàng
+    Run --> UI : tạo phiên thành công (khóa soạn, mở)
+
+    UI -> State : yêu cầu hiển thị trạng thái mốc 0
+    State -> Run : đọc bản sao trạng thái
+    Run --> State : bản sao mốc 0 ("Chưa bắt đầu", chưa tô mã giả)
+    State --> UI : vẽ lại đồ thị và bảng trạng thái
+  end
+end
+@enduml
