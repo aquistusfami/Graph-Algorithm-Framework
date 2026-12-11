@@ -176,7 +176,7 @@ build theo phân tầng: Application, Core,Infrastructure, UI, Tests.
   - Quy ước `RunSessionStatus`: `Ready` (mới tạo ở mốc 0), `Running` (đang tự chạy), `Paused` (tạm dừng hoặc tự chạy xong chạm mốc `n`, phiên vẫn tồn tại để xem kết quả và bấm lùi), `Stopped` (chỉ dùng khi gọi `Stop()` / `EndSession()` để kết thúc phiên).
   - `Pause()` khi phiên đang `Ready` hoặc `Paused` giữ nguyên trạng thái (idempotent, không báo lỗi); cả `Pause()` và `Stop()` cập nhật/kết thúc phiên ở `AlgorithmRunController` trước rồi mới dừng timer (nếu có nhịp lọt giữa, `AdvanceAutomatically` thấy trạng thái không còn `Running` dưới khóa và bỏ qua).
   - Kiểm tra tồn tại phiên và đọc `RunSession.Status` thực hiện trong cùng một lời gọi đồng bộ dưới khóa `syncRoot` (không tách lời gọi `HasSession` riêng trước khi gọi thao tác).
-  - Pause/Stop đổi trạng thái phiên trước rồi mới tắt timer; nhịp lọt vào giữa thấy không còn Running thì bỏ qua.
+  - Chốt mã giả tiếng Việt cho BFS, DFS (đệ quy / Call Stack) và Dijkstra; chỉ số dòng `0`-based trong `Pseudocode`, duyệt đỉnh kề theo thứ tự nhãn tăng dần (`StringComparer.Ordinal`).
 
 ## Biểu đồ tuần tự v1.0
 
@@ -204,3 +204,49 @@ Xuất PDF (không giữ tệp `.svg` trung gian) từ thư mục `tailieu/diagr
 ```sh
 plantuml -tsvg -pipe < seq-design-save.puml | rsvg-convert -f pdf -o seq-design-save.pdf
 ```
+
+## Biểu đồ tuần tự và mã giả v1.1
+
+| Nhóm use case | Phân tích (BCE) | Thiết kế |
+| --- | --- | --- |
+| UC-04, UC-05, UC-07 (mốc 0) — Chọn & bắt đầu phiên | [PlantUML](diagram/v1.1/seq-analysis-start.puml) | *(bổ sung sau khi code xong v1.1)* |
+| UC-06, UC-07 — Tiến/lùi thủ công & xem trạng thái | [PlantUML](diagram/v1.1/seq-analysis-step.puml) | *(bổ sung sau khi code xong v1.1)* |
+| UC-06, UC-07 — Tự chạy, tạm dừng, tốc độ & dừng | [PlantUML](diagram/v1.1/seq-analysis-autoplay.puml) | *(bổ sung sau khi code xong v1.1)* |
+
+Quy ước chung cho 3 thuật toán:
+- Mã giả viết bằng tiếng Việt; `Pseudocode` đánh chỉ số `0`-based (`0..Count-1`), UI hiển thị `1..Count`.
+- Đỉnh kề của mỗi đỉnh luôn duyệt theo thứ tự nhãn tăng dần (`StringComparer.Ordinal`) để kết quả và unit test xác định.
+
+### BFS (`BfsAlgorithm`, `RequiresTarget = false`, trả `TraversalResult`)
+- Tên cấu trúc: `Hàng đợi (Queue)` · Ghi chú đỉnh: thứ tự duyệt (`#1`, `#2`, ...).
+- Các dòng mã giả (`0..6`):
+  - `0`: `Khởi tạo hàng đợi Q rỗng; đánh dấu s là Đang chờ, đưa s vào Q`
+  - `1`: `Lặp khi Q khác rỗng:`
+  - `2`: `    Lấy đỉnh u ở đầu Q, đánh dấu Đang xét và ghi vào thứ tự duyệt`
+  - `3`: `    Với mỗi đỉnh kề v của u:`
+  - `4`: `        Nếu v là Chưa xét:`
+  - `5`: `            Đánh dấu v là Đang chờ, đưa v vào cuối Q`
+  - `6`: `    Đánh dấu u là Đã xong`
+
+### DFS (`DfsAlgorithm`, `RequiresTarget = false`, trả `TraversalResult`, dạng đệ quy)
+- Tên cấu trúc: `Ngăn xếp gọi (Call Stack)` · Ghi chú đỉnh: thứ tự duyệt (`#1`, `#2`, ...).
+- Các dòng mã giả (`0..5`):
+  - `0`: `Gọi DFS(s)`
+  - `1`: `DFS(u): Đánh dấu u là Đang xét, ghi thứ tự duyệt, đưa u vào Call Stack`
+  - `2`: `    Với mỗi đỉnh kề v của u:`
+  - `3`: `        Nếu v là Chưa xét:`
+  - `4`: `            Gọi đệ quy DFS(v)`
+  - `5`: `    Đánh dấu u là Đã xong, lấy u ra khỏi Call Stack`
+
+### Dijkstra (`DijkstraAlgorithm`, `RequiresTarget = true`, trả `PathResult`)
+- Tên cấu trúc: `Hàng đợi ưu tiên (PQ)` (phần tử dạng `v (d=5)`, sắp tăng theo `d`) · Ghi chú đỉnh: `d = ∞`, `d = 0`, `d = ...`.
+- Các dòng mã giả (`0..8`):
+  - `0`: `Khởi tạo d[v] = ∞ với mọi v; d[s] = 0; đưa (s, 0) vào PQ`
+  - `1`: `Lặp khi PQ khác rỗng:`
+  - `2`: `    Lấy đỉnh u có d[u] nhỏ nhất khỏi PQ`
+  - `3`: `    Nếu u đã ở trạng thái Đã xong thì bỏ qua`
+  - `4`: `    Đánh dấu u là Đang xét; nếu u là đích thì dừng tìm kiếm`
+  - `5`: `    Với mỗi cạnh (u, v) có trọng số w:`
+  - `6`: `        Nếu d[u] + w < d[v]: cập nhật d[v], prev[v] = u, đưa (v, d[v]) vào PQ`
+  - `7`: `    Đánh dấu u là Đã xong`
+  - `8`: `Truy vết từ đích về nguồn qua prev[] và tô đường đi ngắn nhất (nếu tìm thấy)`
