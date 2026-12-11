@@ -159,7 +159,7 @@ package Core {
   }
 
   class Step {
-    - changes: IReadOnlyList<StepChange>
+    - changes: List<StepChange>
     + Number: int {readOnly}
     + PseudocodeLineIndex: int {readOnly}
     + Explanation: string {readOnly}
