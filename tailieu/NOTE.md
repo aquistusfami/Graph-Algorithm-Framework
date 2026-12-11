@@ -222,6 +222,7 @@ Quy ước chung cho 3 thuật toán:
 - Mã giả viết bằng tiếng Việt; `Pseudocode` đánh chỉ số `0`-based (`0..Count-1`), UI hiển thị `1..Count`.
 - Đỉnh kề của mỗi đỉnh luôn duyệt theo thứ tự nhãn tăng dần (`StringComparer.Ordinal`) qua lớp hỗ trợ `internal` `GraphAdjacency` để kết quả và unit test xác định.
 - Với thuật toán có `RequiresTarget = false` (BFS, DFS), nếu người dùng vẫn truyền `Target != null` thì bỏ qua, không báo lỗi.
+- `Run(graph, parameters)` luôn gọi lại `ValidateInput(graph, parameters)` ở đầu hàm để vẫn bảo vệ đầu vào khi thuật toán được gọi độc lập ngoài `RunSession`.
 - Dùng lớp hỗ trợ `internal` `StepRecorder` (giữ một `RunState` bóng nội bộ để tự lấy `before`, áp ngay lên bản bóng và đánh số bước `1..n` liên tiếp) dùng chung cho cả BFS, DFS và Dijkstra nhằm tránh sai lệch cặp `before`/`after` khi `Undo`.
 
 ### BFS (`BfsAlgorithm`, `RequiresTarget = false`, trả `TraversalResult`)

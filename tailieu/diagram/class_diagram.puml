@@ -96,6 +96,9 @@ package Core {
     + RemoveAt(index: int): void
     + CommitStep(pseudocodeLineIndex: int, explanation: string): void
   }
+  class GraphAdjacency <<internal>> {
+    {static} + GetNeighbors(graph: IReadOnlyGraph, vertexLabel: string): IReadOnlyList<(string Neighbor, double Weight)>
+  }
   class AlgorithmRunOutcome {
     + Steps: IReadOnlyList<IStepCommand> {readOnly}
     + Result: RunResult {readOnly}
@@ -431,6 +434,9 @@ StepChange ..> RunState
 StepRecorder --> "1" RunState : shadow
 StepRecorder ..> Step
 StepRecorder ..> StepChange
+GraphAdjacency ..> IReadOnlyGraph
+BfsAlgorithm ..> StepRecorder
+BfsAlgorithm ..> GraphAdjacency
 
 VertexNoteChange --|> StepChange
 VertexStatusChange --|> StepChange
