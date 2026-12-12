@@ -31,13 +31,13 @@
                 <TextBlock Text="Đồ thị" FontSize="26" FontWeight="SemiBold" />
                 <TextBlock Classes="secondary" Text="Không gian soạn, lưu và mở đồ thị" />
             </StackPanel>
-            <TextBlock Grid.Column="1" Text="v1.0" Classes="secondary"
+            <TextBlock Grid.Column="1" Text="v1.1" Classes="secondary"
                        VerticalAlignment="Center" />
         </Grid>
 
         <Grid Grid.Row="1" ColumnDefinitions="300,*" ColumnSpacing="20">
             <TabControl x:Name="EditorTabs">
-                <TabItem Header="Soạn">
+                <TabItem x:Name="EditTab" Header="Soạn">
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled"
                                   VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="0,16,12,16" Spacing="12">
@@ -143,9 +143,73 @@
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
+
+                <TabItem Header="Chạy">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,16,12,16" Spacing="12">
+                            <TextBlock Text="Thuật toán" Classes="sectionTitle" />
+                            <StackPanel Spacing="4">
+                                <Label Content="Chọn thuật toán" Target="{Binding #AlgorithmComboBox}" />
+                                <ComboBox x:Name="AlgorithmComboBox" PlaceholderText="Chọn thuật toán"
+                                          AutomationProperties.Name="Thuật toán cần chạy" />
+                            </StackPanel>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <StackPanel Spacing="4">
+                                    <Label Content="Đỉnh nguồn" Target="{Binding #SourceVertexComboBox}" />
+                                    <ComboBox x:Name="SourceVertexComboBox" PlaceholderText="Chọn đỉnh"
+                                              AutomationProperties.Name="Đỉnh nguồn" />
+                                </StackPanel>
+                                <StackPanel x:Name="TargetVertexPanel" Grid.Column="1" Spacing="4" IsVisible="False">
+                                    <Label Content="Đỉnh đích" Target="{Binding #TargetVertexComboBox}" />
+                                    <ComboBox x:Name="TargetVertexComboBox" PlaceholderText="Chọn đỉnh"
+                                              AutomationProperties.Name="Đỉnh đích" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock x:Name="AlgorithmHintText" Classes="secondary" FontSize="12"
+                                       Text="Chọn thuật toán và đỉnh nguồn để bắt đầu." />
+                            <Button x:Name="StartSessionButton" Content="Bắt đầu phiên chạy"
+                                    Classes="accent" IsEnabled="False"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+
+                            <Separator Margin="0,8" />
+
+                            <TextBlock Text="Điều khiển" Classes="sectionTitle" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <Button x:Name="PreviousStepButton" Content="Lùi" IsEnabled="False"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                        AutomationProperties.Name="Lùi một bước" />
+                                <Button x:Name="NextStepButton" Grid.Column="1" Content="Tiến" IsEnabled="False"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                        AutomationProperties.Name="Tiến một bước" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <Button x:Name="PlayButton" Content="Tự chạy" IsEnabled="False"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                                <Button x:Name="PauseButton" Grid.Column="1" Content="Tạm dừng" IsEnabled="False"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                            </Grid>
+                            <Button x:Name="StopSessionButton" Content="Dừng phiên" IsEnabled="False"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+
+                            <StackPanel Spacing="4">
+                                <Label Content="Tốc độ (bước/giây)" Target="{Binding #SpeedInput}" />
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                    <NumericUpDown x:Name="SpeedInput" Value="1" Increment="0.5"
+                                                   FormatString="0.##" IsEnabled="False"
+                                                   AutomationProperties.Name="Tốc độ tự chạy, bước mỗi giây" />
+                                    <Button x:Name="ApplySpeedButton" Grid.Column="1" Content="Áp dụng"
+                                            IsEnabled="False" />
+                                </Grid>
+                            </StackPanel>
+                            <TextBlock x:Name="RunStatusText" Classes="secondary" FontSize="12"
+                                       Text="Chưa có phiên chạy." />
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
             </TabControl>
 
-            <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="12">
+            <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto" RowSpacing="12">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
                     <StackPanel Spacing="4">
                         <TextBlock x:Name="GraphTitleText" Text="Untitled"
@@ -171,6 +235,81 @@
                             <TextBlock Classes="secondary" TextAlignment="Center"
                                        Text="Chọn Thêm đỉnh, rồi bấm vào vùng vẽ để đặt đỉnh đầu tiên." />
                         </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Bảng phiên chạy: ẩn khi chưa có phiên (snapshot == null). -->
+                <Border x:Name="RunPanel" Grid.Row="2" IsVisible="False" Height="260"
+                        BorderThickness="1" CornerRadius="8" Padding="16,12"
+                        BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                        Background="{DynamicResource ControlFillColorDefaultBrush}">
+                    <Grid ColumnDefinitions="3*,2*" ColumnSpacing="20">
+                        <Grid RowDefinitions="Auto,*" RowSpacing="8">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock x:Name="PseudocodeTitleText" Text="Mã giả" Classes="sectionTitle" />
+                                <TextBlock x:Name="RunPositionText" Grid.Column="1" Text="Bước 0 / 0"
+                                           Classes="secondary" VerticalAlignment="Center" />
+                            </Grid>
+                            <!-- SelectedIndex = HighlightedLine (null -> -1) để tô dòng mã giả đang chạy. -->
+                            <ListBox x:Name="PseudocodeListBox" Grid.Row="1"
+                                     FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, monospace"
+                                     FontSize="13"
+                                     AutomationProperties.Name="Mã giả, dòng đang chạy được chọn" />
+                        </Grid>
+
+                        <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" RowSpacing="6">
+                            <TextBlock Text="Giải thích" Classes="sectionTitle" />
+                            <TextBlock x:Name="ExplanationText" Grid.Row="1" Text="Chưa bắt đầu"
+                                       TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                            <TextBlock x:Name="StructureNameText" Grid.Row="2" Margin="0,6,0,0"
+                                       Text="Cấu trúc" FontWeight="SemiBold" />
+                            <ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Auto"
+                                          VerticalScrollBarVisibility="Disabled">
+                                <ItemsControl x:Name="StructureItemsControl"
+                                              AutomationProperties.Name="Nội dung cấu trúc dữ liệu">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="6" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <Border CornerRadius="4" Padding="8,2" BorderThickness="1"
+                                                    BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                                                    Background="{DynamicResource SubtleFillColorSecondaryBrush}">
+                                                <TextBlock Text="{Binding}" FontSize="13" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                            <TextBlock x:Name="ResultText" Grid.Row="4" Margin="0,6,0,0"
+                                       IsVisible="False" TextWrapping="Wrap" FontWeight="SemiBold" />
+
+                            <!-- Chú thích màu khớp với GraphRenderer. -->
+                            <WrapPanel Grid.Row="5" ItemSpacing="12" LineSpacing="4">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <Ellipse Width="10" Height="10" Fill="#3B5BDB" VerticalAlignment="Center" />
+                                    <TextBlock Text="Chưa xét" Classes="secondary" FontSize="12" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <Ellipse Width="10" Height="10" Fill="#F08C00" VerticalAlignment="Center" />
+                                    <TextBlock Text="Đang chờ" Classes="secondary" FontSize="12" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <Ellipse Width="10" Height="10" Fill="#E03131" VerticalAlignment="Center" />
+                                    <TextBlock Text="Đang xét" Classes="secondary" FontSize="12" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <Ellipse Width="10" Height="10" Fill="#2F9E44" VerticalAlignment="Center" />
+                                    <TextBlock Text="Đã xong" Classes="secondary" FontSize="12" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <Ellipse Width="10" Height="10" Fill="#9C36B5" VerticalAlignment="Center" />
+                                    <TextBlock Text="Trên đường đi" Classes="secondary" FontSize="12" />
+                                </StackPanel>
+                            </WrapPanel>
+                        </Grid>
                     </Grid>
                 </Border>
             </Grid>

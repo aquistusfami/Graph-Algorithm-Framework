@@ -6,11 +6,13 @@ using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Layout;
 using Avalonia.Media;
+using GraphAlgorithmFramework.Application.Runs;
 using GraphAlgorithmFramework.Core.Graphs;
+using GraphAlgorithmFramework.Core.Runs;
 
 namespace GraphAlgorithmFramework.UI;
 
-// Chỉ vẽ: đọc IReadOnlyGraph và dựng hình lên Canvas, không sửa đồ thị, không gọi controller.
+// Chỉ vẽ: đọc IReadOnlyGraph (và snapshot phiên chạy nếu có) rồi dựng hình lên Canvas, không gọi controller.
 public static class GraphRenderer
 {
     public const double VertexRadius = 20;
@@ -22,9 +24,17 @@ public static class GraphRenderer
     private static readonly IBrush VertexFill = new SolidColorBrush(Color.Parse("#3B5BDB"));
     private static readonly IBrush SelectedStroke = new SolidColorBrush(Color.Parse("#F59F00"));
     private static readonly IBrush EdgeStroke = new SolidColorBrush(Color.Parse("#868E96"));
+    private static readonly IBrush HighlightStroke = new SolidColorBrush(Color.Parse("#E03131"));
+
+    // Màu theo VertexStatus, phải khớp với chú thích màu trong MainWindow.axaml.
+    private static readonly IBrush QueuedFill = new SolidColorBrush(Color.Parse("#F08C00"));
+    private static readonly IBrush VisitingFill = new SolidColorBrush(Color.Parse("#E03131"));
+    private static readonly IBrush FinishedFill = new SolidColorBrush(Color.Parse("#2F9E44"));
+    private static readonly IBrush OnPathFill = new SolidColorBrush(Color.Parse("#9C36B5"));
 
     // Mỗi đỉnh vẽ ra có Tag = nhãn đỉnh, để phần xử lý sự kiện biết đã bấm vào đỉnh nào (e.Source).
-    public static void Render(Canvas canvas, IReadOnlyGraph graph, string? selectedLabel)
+    // run == null: chế độ soạn. run != null: tô màu đỉnh theo trạng thái, vẽ ghi chú và cạnh nổi bật.
+    public static void Render(Canvas canvas, IReadOnlyGraph graph, string? selectedLabel, RunStateSnapshot? run = null)
     {
         canvas.Children.Clear();
 
@@ -32,17 +42,40 @@ public static class GraphRenderer
         {
             var hasReverse = graph.IsDirected
                 && graph.Edges.Any(other => other.From == edge.To && other.To == edge.From);
-            DrawEdge(canvas, edge, graph.IsDirected, graph.IsWeighted, hasReverse);
+            DrawEdge(canvas, edge, graph.IsDirected, graph.IsWeighted, hasReverse,
+                IsHighlighted(edge, graph.IsDirected, run?.HighlightedEdge));
         }
 
         foreach (var vertex in graph.Vertices)
         {
-            DrawVertex(canvas, vertex, vertex.Label == selectedLabel);
+            VertexStatus? status = null;
+            string? note = null;
+            if (run is not null)
+            {
+                status = run.VertexStatuses.TryGetValue(vertex.Label, out var s) ? s : VertexStatus.Unvisited;
+                note = run.VertexNotes.TryGetValue(vertex.Label, out var n) ? n : null;
+            }
+
+            DrawVertex(canvas, vertex, run is null && vertex.Label == selectedLabel, status, note);
         }
     }
 
-    private static void DrawEdge(Canvas canvas, Edge edge, bool isDirected, bool isWeighted, bool hasReverse)
+    // Đồ thị vô hướng: cạnh nổi bật (u, v) khớp cả cạnh lưu theo chiều (v, u).
+    private static bool IsHighlighted(Edge edge, bool isDirected, (string From, string To)? highlighted)
     {
+        if (highlighted is not { } h)
+        {
+            return false;
+        }
+
+        return (edge.From.Label == h.From && edge.To.Label == h.To)
+            || (!isDirected && edge.From.Label == h.To && edge.To.Label == h.From);
+    }
+
+    private static void DrawEdge(Canvas canvas, Edge edge, bool isDirected, bool isWeighted, bool hasReverse,
+        bool isHighlighted)
+    {
+        var stroke = isHighlighted ? HighlightStroke : EdgeStroke;
         var from = new Point(edge.From.X, edge.From.Y);
         var to = new Point(edge.To.X, edge.To.Y);
         var delta = to - from;
@@ -69,8 +102,8 @@ public static class GraphRenderer
         {
             StartPoint = start,
             EndPoint = isDirected ? end - unit * ArrowLength : end,
-            Stroke = EdgeStroke,
-            StrokeThickness = 2,
+            Stroke = stroke,
+            StrokeThickness = isHighlighted ? 4 : 2,
             IsHitTestVisible = false
         });
 
@@ -85,7 +118,7 @@ public static class GraphRenderer
                     arrowBase + normal * ArrowHalfWidth,
                     arrowBase - normal * ArrowHalfWidth
                 },
-                Fill = EdgeStroke,
+                Fill = stroke,
                 IsHitTestVisible = false
             });
         }
@@ -113,7 +146,7 @@ public static class GraphRenderer
         }
     }
 
-    private static void DrawVertex(Canvas canvas, Vertex vertex, bool isSelected)
+    private static void DrawVertex(Canvas canvas, Vertex vertex, bool isSelected, VertexStatus? status, string? note)
     {
         var marker = new Border
         {
@@ -121,7 +154,7 @@ public static class GraphRenderer
             Width = VertexRadius * 2,
             Height = VertexRadius * 2,
             CornerRadius = new CornerRadius(VertexRadius),
-            Background = VertexFill,
+            Background = FillFor(status),
             BorderBrush = isSelected ? SelectedStroke : Brushes.White,
             BorderThickness = new Thickness(isSelected ? 3 : 1.5),
             Child = new TextBlock
@@ -139,5 +172,38 @@ public static class GraphRenderer
         Canvas.SetLeft(marker, vertex.X - VertexRadius);
         Canvas.SetTop(marker, vertex.Y - VertexRadius);
         canvas.Children.Add(marker);
+
+        if (!string.IsNullOrEmpty(note))
+        {
+            // Ghi chú (#k, d = ...) đặt ngay dưới đỉnh, không bắt chuột để không chặn kéo/chọn.
+            var noteLabel = new Border
+            {
+                Background = Brushes.White,
+                BorderBrush = EdgeStroke,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(4),
+                Padding = new Thickness(4, 0),
+                IsHitTestVisible = false,
+                Child = new TextBlock
+                {
+                    Text = note,
+                    Foreground = Brushes.Black,
+                    FontSize = 11
+                }
+            };
+            noteLabel.Measure(Size.Infinity);
+            Canvas.SetLeft(noteLabel, vertex.X - noteLabel.DesiredSize.Width / 2);
+            Canvas.SetTop(noteLabel, vertex.Y + VertexRadius + 4);
+            canvas.Children.Add(noteLabel);
+        }
     }
+
+    private static IBrush FillFor(VertexStatus? status) => status switch
+    {
+        VertexStatus.Queued => QueuedFill,
+        VertexStatus.Visiting => VisitingFill,
+        VertexStatus.Finished => FinishedFill,
+        VertexStatus.OnPath => OnPathFill,
+        _ => VertexFill
+    };
 }
