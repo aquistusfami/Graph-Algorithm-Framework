@@ -37,12 +37,8 @@ else Đã có phiên chạy
 
     SessionCtl --> UI : thông báo thay đổi trạng thái
     UI -> State : yêu cầu cập nhật hiển thị
-    State -> Run : đọc bản sao trạng thái nhất quán
+    State -> Run : đọc bản sao trạng thái nhất quán (lấy kết quả nếu ở mốc n)
     Run --> State : bản sao trạng thái
-    opt Vị trí == n (bước cuối)
-      State -> Run : lấy kết quả chạy
-      Run --> State : tóm tắt kết quả cuối
-    end
     State --> UI : vẽ lại đồ thị, bảng trạng thái, mã giả, giải thích và kết quả
   end
 end
