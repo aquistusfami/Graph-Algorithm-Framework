@@ -437,6 +437,10 @@ StepRecorder ..> StepChange
 GraphAdjacency ..> IReadOnlyGraph
 BfsAlgorithm ..> StepRecorder
 BfsAlgorithm ..> GraphAdjacency
+DfsAlgorithm ..> StepRecorder
+DfsAlgorithm ..> GraphAdjacency
+DijkstraAlgorithm ..> StepRecorder
+DijkstraAlgorithm ..> GraphAdjacency
 
 VertexNoteChange --|> StepChange
 VertexStatusChange --|> StepChange

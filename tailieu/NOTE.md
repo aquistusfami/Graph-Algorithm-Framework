@@ -239,6 +239,7 @@ Quy ước chung cho 3 thuật toán:
 
 ### DFS (`DfsAlgorithm`, `RequiresTarget = false`, trả `TraversalResult`, dạng đệ quy)
 - Tên cấu trúc: `Ngăn xếp gọi (Call Stack)` · Ghi chú đỉnh: thứ tự duyệt (`#1`, `#2`, ...).
+- Ánh xạ bước gọn (bỏ dòng tiêu đề vòng lặp `2`): `0` (đặt tên cấu trúc `Ngăn xếp gọi (Call Stack)` và bắt đầu `DFS(s)`), `1` (bỏ cạnh nổi bật, `u -> Visiting`, ghi chú `#k`, đẩy `u` vào cuối Call Stack bằng `Enqueue`), `3` (tô cạnh `(u, v)` và kiểm tra `v` là `Chưa xét` hay bỏ qua), `4` (giữ riêng trước khi vào dòng `1` của `v`, giữ cạnh `(u, v)` nổi bật với giải thích `"Gọi đệ quy DFS(v)."`), `5` (bỏ cạnh nổi bật, `u -> Finished`, lấy `u` khỏi đỉnh Call Stack bằng `RemoveAt(StructureCount - 1)`). Khi quay về từ đệ quy `DFS(v)` không sinh bước trung gian riêng (Call Stack đã lộ sẵn `u` ở đỉnh ngăn xếp sau bước `5` của `v`).
 - Các dòng mã giả (`0..5`):
   - `0`: `Gọi DFS(s)`
   - `1`: `DFS(u): Đánh dấu u là Đang xét, ghi thứ tự duyệt, đưa u vào Call Stack`
@@ -248,9 +249,10 @@ Quy ước chung cho 3 thuật toán:
   - `5`: `    Đánh dấu u là Đã xong, lấy u ra khỏi Call Stack`
 
 ### Dijkstra (`DijkstraAlgorithm`, `RequiresTarget = true`, trả `PathResult`)
-- Tên cấu trúc: `Hàng đợi ưu tiên (PQ)` (phần tử dạng `v (d=5)`, sắp tăng theo `d`) · Ghi chú đỉnh: `d = ∞`, `d = 0`, `d = ...`.
+- Tên cấu trúc: `Hàng đợi ưu tiên (PQ)` (phần tử dạng `v (d=5)`, định dạng số bằng `CultureInfo.InvariantCulture`, sắp tăng theo `d` rồi theo nhãn `StringComparer.Ordinal`) · Ghi chú đỉnh: `d = inf`, `d = 0`, `d = ...`.
+- Ánh xạ bước gọn (bỏ hai dòng tiêu đề vòng lặp `1` và `5`): `0` (đặt tên cấu trúc `Hàng đợi ưu tiên (PQ)`, gán `d = inf` cho mọi đỉnh, `d[s] = 0`, `s -> Queued`, chèn `s (d=0)` vào PQ), `2` (bỏ cạnh nổi bật, `RemoveAt(0)` lấy đỉnh `u` có `d` nhỏ nhất), `3` (nếu `u` đã `Finished` thì bỏ qua), `4` (`u -> Visiting`; nếu `u == target` thì dừng vòng lặp tìm kiếm), `6` (tô cạnh `(u, v)`, nếu `d[u] + w < d[v]` thì cập nhật `d[v]`, `prev[v] = u`, `v -> Queued` nếu đang `Unvisited`, chèn vào PQ đúng vị trí sắp tăng; ngược lại giữ nguyên), `7` (bỏ cạnh nổi bật, `u -> Finished`), `8` (bỏ cạnh nổi bật; nếu tìm thấy đường đi thì truy vết `prev[]` và đổi các đỉnh trên đường đi sang `OnPath`, ngược lại thông báo không tìm thấy).
 - Các dòng mã giả (`0..8`):
-  - `0`: `Khởi tạo d[v] = ∞ với mọi v; d[s] = 0; đưa (s, 0) vào PQ`
+  - `0`: `Khởi tạo d[v] = inf với mọi v; d[s] = 0; đưa (s, 0) vào PQ`
   - `1`: `Lặp khi PQ khác rỗng:`
   - `2`: `    Lấy đỉnh u có d[u] nhỏ nhất khỏi PQ`
   - `3`: `    Nếu u đã ở trạng thái Đã xong thì bỏ qua`
