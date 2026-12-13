@@ -12,12 +12,12 @@ Chọn gói phù hợp, giải nén rồi mở tệp bên dưới. Các gói đ�
 
 | Tải trực tiếp | Tệp cần mở |
 | --- | --- |
-| [![Tải Windows x64](https://img.shields.io/badge/Windows%20x64-0078D4?style=for-the-badge)](https://github.com/aquistusfami/Graph-Algorithm-Framework/releases/download/v1.1.0/GraphAlgorithmFramework-1.1.0-win-x64.zip) | `GraphAlgorithmFramework.UI.exe` |
-| [![Tải Linux x64](https://img.shields.io/badge/Linux%20x64-176B50?style=for-the-badge)](https://github.com/aquistusfami/Graph-Algorithm-Framework/releases/download/v1.1.0/GraphAlgorithmFramework-1.1.0-linux-x64.tar.gz) | `./GraphAlgorithmFramework.UI` |
-| [![Tải macOS Apple Silicon](https://img.shields.io/badge/macOS%20Apple%20Silicon-333333?style=for-the-badge)](https://github.com/aquistusfami/Graph-Algorithm-Framework/releases/download/v1.1.0/GraphAlgorithmFramework-1.1.0-osx-arm64.zip) | `GraphAlgorithmFramework.app` |
-| [![Tải macOS Intel](https://img.shields.io/badge/macOS%20Intel-333333?style=for-the-badge)](https://github.com/aquistusfami/Graph-Algorithm-Framework/releases/download/v1.1.0/GraphAlgorithmFramework-1.1.0-osx-x64.zip) | `GraphAlgorithmFramework.app` |
+| [![Tải Windows x64](https://img.shields.io/badge/Windows%20x64-0078D4?style=for-the-badge)](https://github.com/aquistusfami/Graph-Algorithm-Framework/releases/download/v1.1.1/GraphAlgorithmFramework-1.1.1-win-x64.zip) | `GraphAlgorithmFramework.UI.exe` |
+| [![Tải Linux x64](https://img.shields.io/badge/Linux%20x64-176B50?style=for-the-badge)](https://github.com/aquistusfami/Graph-Algorithm-Framework/releases/download/v1.1.1/GraphAlgorithmFramework-1.1.1-linux-x64.tar.gz) | `./GraphAlgorithmFramework.UI` |
+| [![Tải macOS Apple Silicon](https://img.shields.io/badge/macOS%20Apple%20Silicon-333333?style=for-the-badge)](https://github.com/aquistusfami/Graph-Algorithm-Framework/releases/download/v1.1.1/GraphAlgorithmFramework-1.1.1-osx-arm64.zip) | `GraphAlgorithmFramework.app` |
+| [![Tải macOS Intel](https://img.shields.io/badge/macOS%20Intel-333333?style=for-the-badge)](https://github.com/aquistusfami/Graph-Algorithm-Framework/releases/download/v1.1.1/GraphAlgorithmFramework-1.1.1-osx-x64.zip) | `GraphAlgorithmFramework.app` |
 
-[Mã kiểm tra SHA-256](https://github.com/aquistusfami/Graph-Algorithm-Framework/releases/download/v1.1.0/SHA256SUMS)
+[Mã kiểm tra SHA-256](https://github.com/aquistusfami/Graph-Algorithm-Framework/releases/download/v1.1.1/SHA256SUMS)
 
 Trên Linux, nếu gặp `Permission denied`, chạy `chmod +x GraphAlgorithmFramework.UI`. Các gói chưa ký số. Nếu hệ điều hành chặn ứng dụng, hãy kiểm tra nguồn tải hoặc chạy từ mã nguồn.
 
