@@ -1,0 +1,26 @@
+{
+  "name": "Đường đi ngắn nhất từ A đến G",
+  "isDirected": false,
+  "isWeighted": true,
+  "vertices": [
+    { "label": "A", "x": 86, "y": 216 },
+    { "label": "B", "x": 307, "y": 76 },
+    { "label": "C", "x": 307, "y": 356 },
+    { "label": "D", "x": 515, "y": 216 },
+    { "label": "E", "x": 723, "y": 76 },
+    { "label": "F", "x": 723, "y": 356 },
+    { "label": "G", "x": 944, "y": 216 }
+  ],
+  "edges": [
+    { "from": "A", "to": "B", "weight": 2 },
+    { "from": "A", "to": "C", "weight": 6 },
+    { "from": "B", "to": "D", "weight": 3 },
+    { "from": "C", "to": "D", "weight": 2 },
+    { "from": "B", "to": "E", "weight": 9 },
+    { "from": "C", "to": "F", "weight": 5 },
+    { "from": "D", "to": "E", "weight": 4 },
+    { "from": "D", "to": "F", "weight": 1 },
+    { "from": "E", "to": "G", "weight": 5 },
+    { "from": "F", "to": "G", "weight": 2 }
+  ]
+}

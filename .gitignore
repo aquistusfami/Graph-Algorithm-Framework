@@ -4,3 +4,4 @@ obj/
 .scratch
 report/
 *.pdf
+/dist/
