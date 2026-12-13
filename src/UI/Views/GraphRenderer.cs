@@ -38,6 +38,11 @@ public static class GraphRenderer
     {
         canvas.Children.Clear();
 
+        // Kích thước nội dung = đỉnh xa nhất + lề; MinWidth/MinHeight (khung nhìn) lo phần còn lại.
+        const double extentPadding = 60;
+        canvas.Width = graph.Vertices.Count == 0 ? 0 : graph.Vertices.Max(v => v.X) + VertexRadius + extentPadding;
+        canvas.Height = graph.Vertices.Count == 0 ? 0 : graph.Vertices.Max(v => v.Y) + VertexRadius + extentPadding;
+
         foreach (var edge in graph.Edges)
         {
             var hasReverse = graph.IsDirected

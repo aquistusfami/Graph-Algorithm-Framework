@@ -225,8 +225,15 @@
                         BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
                         Background="{DynamicResource ControlFillColorDefaultBrush}">
                     <Grid>
-                        <Canvas x:Name="GraphCanvas" Background="Transparent" ClipToBounds="True"
-                                Focusable="True" AutomationProperties.Name="Vùng vẽ đồ thị" />
+                        <!-- Canvas tối thiểu bằng khung nhìn; GraphRenderer nới Width/Height theo đỉnh xa nhất để cuộn tới được. -->
+                        <ScrollViewer x:Name="GraphScrollViewer"
+                                      HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                            <Canvas x:Name="GraphCanvas" Background="Transparent" ClipToBounds="True"
+                                    HorizontalAlignment="Left" VerticalAlignment="Top"
+                                    MinWidth="{Binding #GraphScrollViewer.Viewport.Width}"
+                                    MinHeight="{Binding #GraphScrollViewer.Viewport.Height}"
+                                    Focusable="True" AutomationProperties.Name="Vùng vẽ đồ thị" />
+                        </ScrollViewer>
                         <StackPanel x:Name="EmptyGraphHint" IsHitTestVisible="False"
                                     HorizontalAlignment="Center" VerticalAlignment="Center"
                                     MaxWidth="340" Margin="24" Spacing="8">

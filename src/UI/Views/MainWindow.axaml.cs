@@ -282,12 +282,14 @@ public partial class MainWindow : Window
         }
 
         var pos = e.GetPosition(GraphCanvas);
+        var x = Math.Max(pos.X, GraphRenderer.VertexRadius);
+        var y = Math.Max(pos.Y, GraphRenderer.VertexRadius);
 
         try
         {
             if (AddVertexToolRadioButton.IsChecked == true)
             {
-                editor.AddVertex(pos.X, pos.Y);
+                editor.AddVertex(x, y);
                 StatusText.Text = "Đã thêm đỉnh mới.";
             }
             else if (e.Source is Border { Tag: string label })
@@ -314,9 +316,11 @@ public partial class MainWindow : Window
         if (draggingVertexLabel is null) return;
 
         var pos = e.GetPosition(GraphCanvas);
+        var x = Math.Max(pos.X, GraphRenderer.VertexRadius);
+        var y = Math.Max(pos.Y, GraphRenderer.VertexRadius);
         try
         {
-            editor.MoveVertex(draggingVertexLabel, pos.X, pos.Y);
+            editor.MoveVertex(draggingVertexLabel, x, y);
             Refresh();
         }
         catch (Exception ex) when (ex is GraphRuleException or RunRuleException)
