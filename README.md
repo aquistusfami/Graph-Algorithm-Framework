@@ -6,7 +6,7 @@ Vẽ đồ thị và chạy **BFS, DFS, Dijkstra** từng bước hoặc tự đ
 
 **A → B → D → F → G** là đường đi ngắn nhất trong ví dụ, với tổng trọng số **8**.
 
-## Tải xuống v1.1.0
+## Downloads
 
 Chọn gói phù hợp, giải nén rồi mở tệp bên dưới. Các gói đã kèm .NET 10.
 
