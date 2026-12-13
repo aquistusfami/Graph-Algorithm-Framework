@@ -6,15 +6,18 @@ Vẽ đồ thị và chạy **BFS, DFS, Dijkstra** từng bước hoặc tự đ
 
 **A → B → D → F → G** là đường đi ngắn nhất trong ví dụ, với tổng trọng số **8**.
 
-## Mở ứng dụng
+## Tải xuống v1.1.0
 
-Giải nén gói phù hợp với máy. Các gói đã kèm .NET 10.
+Chọn gói phù hợp, giải nén rồi mở tệp bên dưới. Các gói đã kèm .NET 10.
 
-| Hệ điều hành | Gói | Tệp cần mở |
-| --- | --- | --- |
-| Windows x64 | `win-x64.zip` | `GraphAlgorithmFramework.UI.exe` |
-| Linux x64 | `linux-x64.tar.gz` | `./GraphAlgorithmFramework.UI` |
-| macOS Apple Silicon / Intel | `osx-arm64.zip` / `osx-x64.zip` | `GraphAlgorithmFramework.app` |
+| Tải trực tiếp | Tệp cần mở |
+| --- | --- |
+| [![Tải Windows x64](https://img.shields.io/badge/Windows%20x64-0078D4?style=for-the-badge)](https://github.com/aquistusfami/Graph-Algorithm-Framework/releases/download/v1.1.0/GraphAlgorithmFramework-1.1.0-win-x64.zip) | `GraphAlgorithmFramework.UI.exe` |
+| [![Tải Linux x64](https://img.shields.io/badge/Linux%20x64-176B50?style=for-the-badge)](https://github.com/aquistusfami/Graph-Algorithm-Framework/releases/download/v1.1.0/GraphAlgorithmFramework-1.1.0-linux-x64.tar.gz) | `./GraphAlgorithmFramework.UI` |
+| [![Tải macOS Apple Silicon](https://img.shields.io/badge/macOS%20Apple%20Silicon-333333?style=for-the-badge)](https://github.com/aquistusfami/Graph-Algorithm-Framework/releases/download/v1.1.0/GraphAlgorithmFramework-1.1.0-osx-arm64.zip) | `GraphAlgorithmFramework.app` |
+| [![Tải macOS Intel](https://img.shields.io/badge/macOS%20Intel-333333?style=for-the-badge)](https://github.com/aquistusfami/Graph-Algorithm-Framework/releases/download/v1.1.0/GraphAlgorithmFramework-1.1.0-osx-x64.zip) | `GraphAlgorithmFramework.app` |
+
+[Mã kiểm tra SHA-256](https://github.com/aquistusfami/Graph-Algorithm-Framework/releases/download/v1.1.0/SHA256SUMS)
 
 Trên Linux, nếu gặp `Permission denied`, chạy `chmod +x GraphAlgorithmFramework.UI`. Các gói chưa ký số. Nếu hệ điều hành chặn ứng dụng, hãy kiểm tra nguồn tải hoặc chạy từ mã nguồn.
 
