@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-version=1.1.0
+version=1.1.1
 app=GraphAlgorithmFramework
 exe=$app.UI
 mkdir -p dist
@@ -10,15 +10,15 @@ work=$(mktemp -d "$PWD/dist/.package.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 
 for rid in win-x64 linux-x64 osx-arm64 osx-x64; do
-    name="$app-$version-$rid"
-    root="$work/$name"
-    out="$root"
-    options=(-p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true)
-    if [[ $rid == osx-* ]]; then
-        out="$root/$app.app/Contents/MacOS"
-        options=()
-        mkdir -p "$out"
-        cat > "$out/../Info.plist" <<PLIST
+  name="$app-$version-$rid"
+  root="$work/$name"
+  out="$root"
+  options=(-p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true)
+  if [[ $rid == osx-* ]]; then
+    out="$root/$app.app/Contents/MacOS"
+    options=()
+    mkdir -p "$out"
+    cat >"$out/../Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0">
 <dict>
@@ -32,29 +32,29 @@ for rid in win-x64 linux-x64 osx-arm64 osx-x64; do
 </dict>
 </plist>
 PLIST
-    fi
+  fi
 
-    dotnet publish src/UI -c Release -r "$rid" --self-contained true -o "$out" \
-        -p:Version="$version" -p:DebugType=None "${options[@]}"
-    rm -f "$out"/*.pdb
-    cp README.md "$root/"
-    mkdir "$root/docs"
-    cp docs/dijkstra.{png,json} "$root/docs/"
-    cmp src/UI/config.json "$out/config.json"
-    if [[ $rid == win-* ]]; then
-        test -s "$out/$exe.exe"
-    else
-        test -x "$out/$exe"
-    fi
+  dotnet publish src/UI -c Release -r "$rid" --self-contained true -o "$out" \
+    -p:Version="$version" -p:DebugType=None "${options[@]}"
+  rm -f "$out"/*.pdb
+  cp README.md "$root/"
+  mkdir "$root/docs"
+  cp docs/dijkstra.{png,json} "$root/docs/"
+  cmp src/UI/config.json "$out/config.json"
+  if [[ $rid == win-* ]]; then
+    test -s "$out/$exe.exe"
+  else
+    test -x "$out/$exe"
+  fi
 
-    if [[ $rid == linux-* ]]; then
-        archive="$name.tar.gz"
-        tar -czf "$work/$archive" -C "$work" "$name"
-    else
-        archive="$name.zip"
-        bsdtar -a -cf "$work/$archive" -C "$work" "$name"
-    fi
-    (cd "$work" && sha256sum "$archive") >> "$work/SHA256SUMS"
+  if [[ $rid == linux-* ]]; then
+    archive="$name.tar.gz"
+    tar -czf "$work/$archive" -C "$work" "$name"
+  else
+    archive="$name.zip"
+    bsdtar -a -cf "$work/$archive" -C "$work" "$name"
+  fi
+  (cd "$work" && sha256sum "$archive") >>"$work/SHA256SUMS"
 done
 
 (cd "$work" && sha256sum -c SHA256SUMS)
