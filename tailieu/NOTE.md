@@ -61,7 +61,7 @@ quy tắc nghiệp vụ:
   4. vị trí phiên chạy từ mốc 0 đến n: ở 0 không lùi được, ở n không tiến được; tiến từ 0 thực thi bước 1, lùi từ 1 hoàn tác bước 1 về mốc 0
   5. mỗi bước từ 1 đến n có chỉ số dòng hợp lệ trong mã giả của thuật toán; mốc 0 không có dòng mã giả
   6. tệp đọc được và có đủ trường dữ liệu cần thiết
-  7. Dijkstra không chạy khi đồ thị có cạnh trọng số âm
+  7. Dijkstra và A* từ chối đồ thị có cạnh trọng số âm.
   8. khi tự chạy, UI vô hiệu hóa tới lùi, controller cũng từ chối 2 lệnh thủ công. timer vẫn được tiến bước
   9. tốc độ chạy phải là hữu hạn và > 0.
 - Cấu hình:
@@ -112,7 +112,7 @@ quy tắc nghiệp vụ:
 | 15  | entity  | đồ thị                     | thêm, xóa đỉnh, thêm, xóa cạnh, tạo nhãn mới, kiểm tra các quy tắc nv về đồ thị, cho biết đồ thị rỗng                                                                                                                                                        | 1,2,3    |
 | 16  | entity  | đỉnh                       | cho biết nhãn, vị trí                                                                                                                                                                                                                                        | 1        |
 | 17  | entity  | cạnh                       | cho biết 2 đỉnh, trọng số, kiểm tra trọng số hữu hạn                                                                                                                                                                                                         | 1        |
-| 18  | entity  | thuật toán                 | BFS, DFS và Dijkstra hiện thực `IGraphAlgorithm`. Phiên chạy dùng `IGraphAlgorithm` để kiểm tra đầu vào và chạy thuật toán. Mỗi lần chạy trả về danh sách Bước và một Kết quả chạy. Thuật toán cung cấp mã giả và cho biết có cần đỉnh đích                  | 4,5      |
+| 18  | entity  | thuật toán                 | BFS, DFS và Dijkstra hiện thực `IGraphAlgorithm`. Dự kiến bổ sung `AStarAlgorithm` theo cùng giao diện. Phiên chạy dùng `IGraphAlgorithm` để kiểm tra đầu vào và chạy thuật toán. Mỗi lần chạy trả về danh sách Bước và một Kết quả chạy. Thuật toán cung cấp mã giả và cho biết có cần đỉnh đích                  | 4,5      |
 | 19  | entity  | mã giả                     | cho biết dòng theo chỉ số , kiểm tra chỉ số hợp lệ                                                                                                                                                                                                           | 7        |
 | 20  | entity  | bước                       | Command: Execute() áp dụng các thay đổi theo thứ tự lên trạng thái chạy, Undo() đảo theo thứ tự ngược; cho biết dòng mã giả, câu giải thích                                                                                                                  | 5,7      |
 | 21  | entity  | phiên chạy                 | tạo từ thuật toán, tạo trạng thái chạy ở mốc 0, tới (Execute bước kế), lùi (Undo bước hiện tại), cho biết vị trí hiện tại và Bước tương ứng nếu vị trí > 0, kiểm tra giới hạn tới lùi, cho biết đang chạy, đổi trạng thái (chạy, tạm dừng, dừng), đặt tốc độ | 5,6      |
@@ -184,40 +184,7 @@ build theo phân tầng: Application, Core,Infrastructure, UI, Tests.
     - Đơn vị `speed` và `timerGeneration`: `speed` tính bằng **bước/giây**, chu kỳ `System.Threading.Timer` là `1000 / speed` ms được kẹp hai đầu trong `[1, int.MaxValue]` ms (không phải đổi QT9 ở `Core`/`AppConfiguration`, đồng thời tránh `ArgumentOutOfRangeException` khi tốc độ quá nhỏ hoặc quá lớn); mọi thao tác bật, đổi nhịp hay dừng timer (`Play`, `Pause`, `Stop`, `SetSpeed`, chạm mốc `n`) đều tăng `timerGeneration` để loại bỏ nhịp cũ đã xếp hàng.
     - Quy ước ngoại lệ v1.1: tham số `null` ném `ArgumentNullException` (đồng nhất v1.0); mọi nhánh từ chối nghiệp vụ ở `Pseudocode`, `IGraphAlgorithm`, `RunSession` và `AlgorithmRunController` đều ném `RunRuleException`, `RunSessionController` để nổi thẳng lên UI bắt; riêng `RunState`, `Step` và các lớp con `StepChange` ném `ArgumentException`/`ArgumentOutOfRangeException` vì sai lệch ở đó là lỗi lập trình nội bộ từ thuật toán, không phải lỗi thao tác người dùng (`Step.Execute`/`Undo` không rollback nửa chừng khi xảy ra lỗi lập trình ở một `StepChange`).
 
-## Biểu đồ tuần tự v1.0
-
-Tách hai mức phân tích (ký hiệu BCE) và thiết kế theo quy ước học phần.
-Mức phân tích dùng tên vai trò và mô tả trách nhiệm; mức thiết kế dùng tên lớp,
-phương thức và thứ tự gọi trong code hiện tại. Các vai trò biên soạn/lưu/mở
-đang được hiện thực trong cùng `MainWindow`, không yêu cầu mỗi vai trò một file.
-
-| Use case | Phân tích | Thiết kế |
-| --- | --- | --- |
-| UC-01 — Soạn đồ thị | [PlantUML](diagram/v1/seq-analysis-edit.puml) | — |
-| UC-02 — Lưu đồ thị | [PlantUML](diagram/v1/seq-analysis-save.puml) | [PlantUML](diagram/v1/seq-design-save.puml) |
-| UC-03 — Mở đồ thị | [PlantUML](diagram/v1/seq-analysis-open.puml) | [PlantUML](diagram/v1/seq-design-open.puml) |
-
-Các sơ đồ bao gồm luồng chính, hủy xác nhận và lỗi. Những bảo đảm cần giữ:
-
-- Lưu thành công mới gọi `MarkSaved()`; hủy ghi đè hoặc lưu lỗi giữ nguyên cờ chưa lưu.
-- Đồng ý bỏ thay đổi khi mở không xóa ngay đồ thị cũ. Chỉ gọi `ReplaceGraph()` sau khi `Load()` thành công.
-- Lỗi làm mới danh sách sau khi lưu không biến lần lưu thành thất bại.
-- `EnsureCanEdit()` đã có trong luồng mở, nhưng `HasSession` hiện luôn trả `false`; nhánh có phiên chạy được kiểm chứng ở v1.1.
-
-Phạm vi đây là các sơ đồ cho v1.0, đã cập nhật khớp thứ tự gọi thật ở UI (`FileExists` → `ConfirmDialog` → `Save` → `MarkSaved` → `ListFiles`).
-Xuất PDF (không giữ tệp `.svg` trung gian) từ thư mục `tailieu/diagram/v1/` bằng:
-
-```sh
-plantuml -tsvg -pipe < seq-design-save.puml | rsvg-convert -f pdf -o seq-design-save.pdf
-```
-
-## Biểu đồ tuần tự và mã giả v1.1
-
-| Nhóm use case | Phân tích (BCE) | Thiết kế |
-| --- | --- | --- |
-| UC-04, UC-05, UC-07 (mốc 0) — Chọn & bắt đầu phiên | [PlantUML](diagram/v1.1/seq-analysis-start.puml) | *(bổ sung sau khi code xong v1.1)* |
-| UC-06, UC-07 — Tiến/lùi thủ công & xem trạng thái | [PlantUML](diagram/v1.1/seq-analysis-step.puml) | *(bổ sung sau khi code xong v1.1)* |
-| UC-06, UC-07 — Tự chạy, tạm dừng, tốc độ & dừng | [PlantUML](diagram/v1.1/seq-analysis-autoplay.puml) | *(bổ sung sau khi code xong v1.1)* |
+- Mở rộng dự kiến sau v1.1: thêm A* cho UC-04 đến UC-07. Đăng ký `AStarAlgorithm` trong `App`, dùng lại `RunSession`, `StepRecorder` và `PathResult`.
 
 Quy ước chung cho 3 thuật toán:
 - Mã giả viết bằng tiếng Việt; `Pseudocode` đánh chỉ số `0`-based (`0..Count-1`), UI hiển thị `1..Count`.
@@ -262,3 +229,21 @@ Quy ước chung cho 3 thuật toán:
   - `6`: `        Nếu d[u] + w < d[v]: cập nhật d[v], prev[v] = u, đưa (v, d[v]) vào PQ`
   - `7`: `    Đánh dấu u là Đã xong`
   - `8`: `Truy vết từ đích về nguồn qua prev[] và tô đường đi ngắn nhất (nếu tìm thấy)`
+
+### A* — v1.2 (`AStarAlgorithm`, `RequiresTarget = true`, trả `PathResult`)
+
+- Đầu vào như Dijkstra (QT2, QT7). Trong `Run`, tính một lần $k=\min_{d(u,v)>0} w(u,v)/d(u,v)$ trên các cạnh, với $d$ là khoảng cách Euclid. Bỏ cạnh dài 0 khi tính $k$ nhưng vẫn xét khi tìm đường. Nếu không còn cạnh để tính hoặc có cạnh dài dương với trọng số 0, đặt $k=0$.
+- $g(v)$ là chi phí tốt nhất đã biết từ nguồn, $h(v)=k\,d(v,t)$ và $f(v)=g(v)+h(v)$. Theo bất đẳng thức tam giác, $h(u)\le k\,d(u,v)+h(v)\le w(u,v)+h(v)$. Vì $h(t)=0$, ước lượng nhất quán và chấp nhận được.
+- Tên cấu trúc: `Hàng đợi ưu tiên (PQ)`. Phần tử dạng `B (g=2, h=1, f=3)`, sắp tăng theo `f` rồi theo nhãn `StringComparer.Ordinal`. Chỉ làm tròn đến 2 chữ số sau dấu phẩy khi hiển thị. Ghi chú đỉnh: `g = inf`, `g = 0`, `f = ...`.
+- Ánh xạ bước như Dijkstra, bỏ hai dòng `1` và `5`. Mốc 0 hiện “Chưa bắt đầu”. Bước 1 (dòng `0`) giải thích giá trị `k`. Nếu `k = 0`, A* xét đỉnh theo `g` như Dijkstra.
+- Các dòng mã giả (`0..8`):
+  - `0`: `Tính k và h, đặt g[v] = inf với mọi v, g[s] = 0, đưa (s, h[s]) vào PQ`
+  - `1`: `Lặp khi PQ khác rỗng:`
+  - `2`: `    Lấy đỉnh u có f[u] nhỏ nhất khỏi PQ`
+  - `3`: `    Nếu u đã ở trạng thái Đã xong thì bỏ qua`
+  - `4`: `    Đánh dấu u là Đang xét, nếu u là đích thì dừng tìm kiếm`
+  - `5`: `    Với mỗi cạnh (u, v) có trọng số w:`
+  - `6`: `        Nếu g[u] + w < g[v], cập nhật g[v], prev[v] = u và đưa (v, g[v] + h[v]) vào PQ`
+  - `7`: `    Đánh dấu u là Đã xong`
+  - `8`: `Truy vết từ đích về nguồn qua prev[] và tô đường đi ngắn nhất (nếu tìm thấy)`
+

@@ -79,6 +79,9 @@ package Core {
   class DijkstraAlgorithm {
     - pseudocode: Pseudocode
   }
+  class AStarAlgorithm {
+    - pseudocode: Pseudocode
+  }
   class StepRecorder <<internal>> {
     - shadow: RunState
     - pending: List<StepChange>
@@ -410,6 +413,7 @@ package UI {
 BfsAlgorithm ..|> IGraphAlgorithm
 DfsAlgorithm ..|> IGraphAlgorithm
 DijkstraAlgorithm ..|> IGraphAlgorithm
+AStarAlgorithm ..|> IGraphAlgorithm
 
 TraversalResult --|> RunResult
 PathResult --|> RunResult
@@ -420,7 +424,7 @@ RunSession ..> IGraphAlgorithm
 RunSession --> "1" Pseudocode
 RunSession --> RunResult
 RunSession *-- "1" RunState
-AlgorithmSelectionController o-- "0..*" IGraphAlgorithm
+AlgorithmSelectionController o-- "1..*" IGraphAlgorithm
 Graph *-- "0..*" Vertex
 Graph *-- "0..*" Edge
 Edge --> "1" Vertex : from
@@ -442,6 +446,8 @@ DfsAlgorithm ..> StepRecorder
 DfsAlgorithm ..> GraphAdjacency
 DijkstraAlgorithm ..> StepRecorder
 DijkstraAlgorithm ..> GraphAdjacency
+AStarAlgorithm ..> StepRecorder
+AStarAlgorithm ..> GraphAdjacency
 
 VertexNoteChange --|> StepChange
 VertexStatusChange --|> StepChange

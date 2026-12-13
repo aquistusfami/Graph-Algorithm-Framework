@@ -1,0 +1,20 @@
+{
+  "name": "A* từ S đến G",
+  "isDirected": false,
+  "isWeighted": true,
+  "vertices": [
+    { "label": "S", "x": 110, "y": 250 },
+    { "label": "A", "x": 250, "y": 250 },
+    { "label": "B", "x": 110, "y": 390 },
+    { "label": "C", "x": 110, "y": 110 },
+    { "label": "G", "x": 810, "y": 250 }
+  ],
+  "edges": [
+    { "from": "S", "to": "A", "weight": 1 },
+    { "from": "S", "to": "B", "weight": 2 },
+    { "from": "A", "to": "C", "weight": 1 },
+    { "from": "A", "to": "G", "weight": 3 },
+    { "from": "C", "to": "G", "weight": 2 },
+    { "from": "B", "to": "G", "weight": 1 }
+  ]
+}
