@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Controls;
-using Avalonia.Controls.Documents;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.Interactivity;
@@ -22,7 +21,7 @@ public partial class MainWindow : Window
     private readonly AlgorithmRunController runController;
     private readonly RunSessionController runSessionController;
     private readonly RunStateController runStateController;
-    private readonly decimal defaultRunSpeed;
+    private readonly decimal? defaultRunSpeed;
 
     // trạng thái tạm riêng của giao diện
     private string? selectedVertexLabel;
@@ -38,7 +37,7 @@ public partial class MainWindow : Window
         AlgorithmRunController runController,
         RunSessionController runSessionController,
         RunStateController runStateController,
-        decimal defaultRunSpeed
+        decimal? defaultRunSpeed
     )
     {
         ArgumentNullException.ThrowIfNull(editor);
@@ -104,6 +103,21 @@ public partial class MainWindow : Window
         Dispatcher.UIThread.Post(RefreshRun);
     }
 
+    protected override void OnClosed(EventArgs e)
+    {
+        try
+        {
+            runSessionController.StateChanged -= OnRunStateChanged;
+            if (runController.HasSession)
+            {
+                runSessionController.Stop();
+            }
+        }
+        finally
+        {
+            base.OnClosed(e);
+        }
+    }
     private void OnStartSessionClick(object? sender, RoutedEventArgs e)
     {
         var index = AlgorithmComboBox.SelectedIndex;
@@ -531,6 +545,11 @@ public partial class MainWindow : Window
         EditTab.IsEnabled = canEdit;
         GraphCanvas.IsHitTestVisible = canEdit;
         OpenGraphButton.IsEnabled = canEdit && GraphFilesListBox.SelectedItem is string;
+        AlgorithmComboBox.IsEnabled = canEdit;
+        SourceVertexComboBox.IsEnabled = canEdit;
+        TargetVertexComboBox.IsEnabled = canEdit;
+        UpdateStartButton();
+
         if (snap is null)
         {
             RunPanel.IsVisible = false;
@@ -603,7 +622,7 @@ public partial class MainWindow : Window
         var index = AlgorithmComboBox.SelectedIndex;
         var list = algorithmSelectionController.GetAlgorithms();
 
-        if (index < 0 || index >= list.Count)
+        if (index < 0 || index >= list.Count || runController.HasSession)
         {
             StartSessionButton.IsEnabled = false;
             return;

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Controls.Documents;
 using Avalonia.Markup.Xaml;
 using GraphAlgorithmFramework.Application.Graphs;
 using GraphAlgorithmFramework.Application.Runs;
@@ -31,26 +30,24 @@ public partial class App : global::Avalonia.Application
 
             var warnings = new List<string>(configResult.Warnings);
             var defaultRunSpeed = config.DefaultRunSpeed;
-            decimal defaultRunSpeedDecimal;
+            decimal? defaultRunSpeedDecimal;
             try
             {
                 defaultRunSpeedDecimal = (decimal)defaultRunSpeed;
                 if (defaultRunSpeedDecimal == 0m)
                 {
-                    defaultRunSpeed = 1.0;
-                    defaultRunSpeedDecimal = 1m;
-                    warnings.Add("Giá trị defaultRunSpeed quá nhỏ, đặt mặc định về 1.");
+                    defaultRunSpeedDecimal = null;
+                    warnings.Add("Giá trị defaultRunSpeed quá nhỏ. Phiên chạy vẫn sử dụng tốc độ đã cấu hình.");
                 }
             }
             catch (OverflowException)
             {
-                defaultRunSpeed = 1.0;
-                defaultRunSpeedDecimal = 1m;
-                warnings.Add("Giá trị defaultRunSpeed vượt quá phạm vi hiển thị, đã đặt về mặc định 1.");
+                defaultRunSpeedDecimal = null;
+                warnings.Add("Giá trị defaultRunSpeed vượt quá phạm vi hiển thị. Phiên chạy vẫn sử dụng tốc độ đã cấu hình.");
             }
 
             IGraphStorage storage = new JsonGraphStorage(config.DataDirectory);
-            var runController = new AlgorithmRunController(defaultRunSpeed);
+            var runController = new AlgorithmRunController(config.DefaultRunSpeed);
             var editor = new GraphEditorController(runController);
             var saveController = new SaveGraphController(storage, editor);
             var openController = new OpenGraphController(storage, editor);

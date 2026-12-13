@@ -250,11 +250,16 @@
                                 <TextBlock x:Name="RunPositionText" Grid.Column="1" Text="Bước 0 / 0"
                                            Classes="secondary" VerticalAlignment="Center" />
                             </Grid>
-                            <!-- SelectedIndex = HighlightedLine (null -> -1) để tô dòng mã giả đang chạy. -->
-                            <ListBox x:Name="PseudocodeListBox" Grid.Row="1"
-                                     FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, monospace"
-                                     FontSize="13"
-                                     AutomationProperties.Name="Mã giả, dòng đang chạy được chọn" />
+                            <!-- ScrollViewer nhận thao tác cuộn để chỉ phiên chạy thay đổi dòng được tô. -->
+                            <ScrollViewer Grid.Row="1" Focusable="True" HorizontalScrollBarVisibility="Auto"
+                                          AutomationProperties.Name="Mã giả">
+                                <ListBox x:Name="PseudocodeListBox" IsHitTestVisible="False"
+                                         Focusable="False" KeyboardNavigation.TabNavigation="None"
+                                         ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                         FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, monospace"
+                                         FontSize="13"
+                                         AutomationProperties.Name="Mã giả, dòng đang chạy được chọn" />
+                            </ScrollViewer>
                         </Grid>
 
                         <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" RowSpacing="6">
