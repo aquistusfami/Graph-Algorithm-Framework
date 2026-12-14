@@ -30,7 +30,7 @@ public sealed class AStarAlgorithm : IGraphAlgorithm
 
     public void ValidateInput(IReadOnlyGraph graph, RunParameters parameters)
     {
-        ShortestPathValidate.ValidateInput(graph, parameters);
+        NonNegativePathValidator.ValidateInput(graph, parameters);
     }
 
     private static double Distance(Vertex a, Vertex b)

@@ -64,6 +64,7 @@ quy tắc nghiệp vụ:
   7. Dijkstra và A* từ chối đồ thị có cạnh trọng số âm.
   8. khi tự chạy, UI vô hiệu hóa tới lùi, controller cũng từ chối 2 lệnh thủ công. timer vẫn được tiến bước
   9. tốc độ chạy phải là hữu hạn và > 0.
+  10. Edmonds–Karp từ chối đồ thị vô hướng, đồ thị không trọng số, cung có sức chứa âm hoặc nguồn trùng đích. Trọng số là sức chứa, cho phép 0.
 - Cấu hình:
   1. thiếu tệp cấu hình thì dùng giá trị mặc định
   2. tệp sai cú pháp thì dùng giá trị mặc định và thông báo
@@ -78,16 +79,17 @@ quy tắc nghiệp vụ:
 | 4   | Thuật toán               | tên, mã giả, cần đỉnh đích                                                                                                                                                                            |
 | 5   | Mã giả                   | danh sách dòng                                                                                                                                                                                        |
 | 6   | trạng thái đỉnh          | chưa xét, đang chờ, đang xét, đã xong, thuộc đường đi                                                                                                                                                 |
-| 7   | bước                     | số thứ tự, chỉ số dòng mã giả, câu giải thích, danh sách thay đổi (trạng thái đỉnh, ghi chú đỉnh, cạnh nổi bật: lưu giá trị trước/sau nếu đổi; nội dung cấu trúc: thao tác chèn/xóa, vị trí, phần tử) |
+| 7   | bước                     | số thứ tự, chỉ số dòng mã giả, câu giải thích, danh sách thay đổi (trạng thái đỉnh, ghi chú đỉnh, ghi chú cạnh, cạnh nổi bật: lưu giá trị trước/sau nếu đổi; nội dung cấu trúc: thao tác chèn/xóa, vị trí, phần tử) |
 | 8   | phiên chạy               | đồ thị, thuật toán, tham số chạy, danh sách bước, vị trí hiện tại (0..n, với n là số bước), trạng thái chạy, trạng thái phiên (enum), tốc độ, kết quả                                                 |
 | 9   | Kết quả chạy (abstract)  | none                                                                                                                                                                                                  |
 | 9a  | Kết quả duyệt            | thứ tự duyệt                                                                                                                                                                                          |
 | 9b  | Kết quả đường đi         | đường đi, tổng trọng số, tìm thấy hay không                                                                                                                                                           |
+| 9c  | Kết quả luồng cực đại    | giá trị luồng cực đại, tập S, các cung cắt và sức chứa từng cung |
 | 10  | Tham số chạy             | đỉnh nguồn, đỉnh đích (có thể rỗng)                                                                                                                                                                   |
-| 11  | trạng thái chạy          | trạng thái từng đỉnh (theo nhãn), ghi chú đỉnh (theo nhãn), cạnh nổi bật (cặp nhãn), tên cấu trúc, nội dung cấu trúc (danh sách chuỗi)                                                                |
+| 11  | trạng thái chạy          | trạng thái từng đỉnh (theo nhãn), ghi chú đỉnh (theo nhãn), ghi chú cạnh, cạnh nổi bật (cặp nhãn), tên cấu trúc, nội dung cấu trúc (danh sách chuỗi)                                                                |
 | 12  | kết quả sinh thuật toán  | danh sách bước, kết quả chạy                                                                                                                                                                          |
 | 13  | kết quả đọc cấu hình     | cấu hình, danh sách cảnh báo                                                                                                                                                                          |
-| 14  | bản sao trạng thái phiên | vị trí, trạng thái phiên, trạng thái và ghi chú đỉnh, cạnh nổi bật, cấu trúc, mã giả, dòng tô sáng, lời giải thích                                                                                    |
+| 14  | bản sao trạng thái phiên | vị trí, trạng thái phiên, trạng thái và ghi chú đỉnh, ghi chú cạnh, cạnh nổi bật, cấu trúc, mã giả, dòng tô sáng, lời giải thích                                                                                    |
 
 
 - 24/11/2026: tách trách nhiệm: lớp biên, lớp điều khiển, lớp thực thể
@@ -119,7 +121,7 @@ quy tắc nghiệp vụ:
 | 22  | entity  | kết quả chạy               | cho biết kết quả, tóm tắt                                                                                                                                                                                                                                    | 5        |
 | 23  | entity  | tham số chạy               | cho biết đỉnh nguồn, đích                                                                                                                                                                                                                                    | 4        |
 | 24  | infra   | cấu hình                   | đọc tệp 1 lần khi khởi động, kiểm tra giá trị hợp lệ, trả về cấu hình kèm danh sách cảnh báo; thư mục dữ liệu truyền cho lớp lưu JSON, tốc độ mặc định (số) truyền cho điều khiển chạy thuật toán                                                            | 2,3,5    |
-| 25  | entity  | trạng thái chạy            | receiver của bước, do phiên chạy sở hữu (composition): giữ trạng thái và ghi chú theo đỉnh, cạnh nổi bật, tên cấu trúc, nội dung cấu trúc; nhận thay đổi từ bước, cung cấp trạng thái hiện tại chỉ để đọc                                                    | 5,7      |
+| 25  | entity  | trạng thái chạy            | receiver của bước, do phiên chạy sở hữu (composition): giữ trạng thái và ghi chú theo đỉnh, ghi chú cạnh, cạnh nổi bật, tên cấu trúc, nội dung cấu trúc; nhận thay đổi từ bước, cung cấp trạng thái hiện tại chỉ để đọc                                                    | 5,7      |
 | 26  | DTO     | bản sao trạng thái phiên   | cung cấp dữ liệu chỉ đọc, nhất quán tại một thời điểm cho phần xem trạng thái                                                                                                                                                                                | 7        |
 | 27  | DTO     | kết quả sinh thuật toán    | chứa danh sách bước và kết quả chạy                                                                                                                                                                                                                          | 5        |
 | 28  | DTO     | kết quả đọc cấu hình       | chứa cấu hình và cảnh báo khi đọc tệp                                                                                                                                                                                                                        | 2,3,5    |
@@ -184,14 +186,16 @@ build theo phân tầng: Application, Core,Infrastructure, UI, Tests.
     - Đơn vị `speed` và `timerGeneration`: `speed` tính bằng **bước/giây**, chu kỳ `System.Threading.Timer` là `1000 / speed` ms được kẹp hai đầu trong `[1, int.MaxValue]` ms (không phải đổi QT9 ở `Core`/`AppConfiguration`, đồng thời tránh `ArgumentOutOfRangeException` khi tốc độ quá nhỏ hoặc quá lớn); mọi thao tác bật, đổi nhịp hay dừng timer (`Play`, `Pause`, `Stop`, `SetSpeed`, chạm mốc `n`) đều tăng `timerGeneration` để loại bỏ nhịp cũ đã xếp hàng.
     - Quy ước ngoại lệ v1.1: tham số `null` ném `ArgumentNullException` (đồng nhất v1.0); mọi nhánh từ chối nghiệp vụ ở `Pseudocode`, `IGraphAlgorithm`, `RunSession` và `AlgorithmRunController` đều ném `RunRuleException`, `RunSessionController` để nổi thẳng lên UI bắt; riêng `RunState`, `Step` và các lớp con `StepChange` ném `ArgumentException`/`ArgumentOutOfRangeException` vì sai lệch ở đó là lỗi lập trình nội bộ từ thuật toán, không phải lỗi thao tác người dùng (`Step.Execute`/`Undo` không rollback nửa chừng khi xảy ra lỗi lập trình ở một `StepChange`).
 
-- Mở rộng dự kiến sau v1.1: thêm A* cho UC-04 đến UC-07. Đăng ký `AStarAlgorithm` trong `App`, dùng lại `RunSession`, `StepRecorder` và `PathResult`.
+- v1.2: thêm A* cho UC-04 đến UC-07. Đăng ký `AStarAlgorithm` trong `App`, dùng lại `RunSession`, `StepRecorder` và `PathResult`.
 
-Quy ước chung cho 3 thuật toán:
+- v1.3: `RunState.EdgeNotes` lưu ghi chú theo cặp nhãn có thứ tự `(From, To)`. `StepRecorder.SetEdgeNote` ghi `EdgeNoteChange : StepChange` để áp dụng/hoàn tác (`null` xóa ghi chú). `RunStateSnapshot.EdgeNotes` là bản sao chỉ đọc. [Sơ đồ lớp](diagram/class_diagram.puml).
+
+Quy ước chung cho các thuật toán:
 - Mã giả viết bằng tiếng Việt; `Pseudocode` đánh chỉ số `0`-based (`0..Count-1`), UI hiển thị `1..Count`.
-- Đỉnh kề của mỗi đỉnh luôn duyệt theo thứ tự nhãn tăng dần (`StringComparer.Ordinal`) qua lớp hỗ trợ `internal` `GraphAdjacency` để kết quả và unit test xác định.
+- Duyệt đỉnh kề theo nhãn tăng dần (`StringComparer.Ordinal`). Dùng `GraphAdjacency` cho đồ thị gốc, riêng Edmonds–Karp xét mạng dư.
 - Với thuật toán có `RequiresTarget = false` (BFS, DFS), nếu người dùng vẫn truyền `Target != null` thì bỏ qua, không báo lỗi.
 - `Run(graph, parameters)` luôn gọi lại `ValidateInput(graph, parameters)` ở đầu hàm để vẫn bảo vệ đầu vào khi thuật toán được gọi độc lập ngoài `RunSession`.
-- Dùng lớp hỗ trợ `internal` `StepRecorder` (giữ một `RunState` bóng nội bộ để tự lấy `before`, áp ngay lên bản bóng và đánh số bước `1..n` liên tiếp) dùng chung cho cả BFS, DFS và Dijkstra nhằm tránh sai lệch cặp `before`/`after` khi `Undo`.
+- Dùng lớp hỗ trợ `internal` `StepRecorder` (giữ một `RunState` bóng nội bộ để tự lấy `before`, áp ngay lên bản bóng và đánh số bước `1..n` liên tiếp) nhằm tránh sai lệch cặp `before`/`after` khi `Undo`.
 
 ### BFS (`BfsAlgorithm`, `RequiresTarget = false`, trả `TraversalResult`)
 - Tên cấu trúc: `Hàng đợi (Queue)` · Ghi chú đỉnh: thứ tự duyệt (`#1`, `#2`, ...).
@@ -247,3 +251,24 @@ Quy ước chung cho 3 thuật toán:
   - `7`: `    Đánh dấu u là Đã xong`
   - `8`: `Truy vết từ đích về nguồn qua prev[] và tô đường đi ngắn nhất (nếu tìm thấy)`
 
+
+### Edmonds–Karp — v1.3 (`EdmondsKarpAlgorithm`, `RequiresTarget = true`, trả `FlowResult`)
+
+- Tên hiển thị: `Edmonds–Karp` (Ford–Fulkerson dùng BFS). Đầu vào theo QT2, QT10.
+- Mạng dư: $r(u,v)=c(u,v)-f(u,v)+f(v,u)$, cung không tồn tại có $c=f=0$. Xét cả cung vào và ra, lấy mỗi $v$ có $r(u,v)>0$ một lần theo `Ordinal`. Không dùng trực tiếp `GraphAdjacency.GetNeighbors` vì có thể chỉ có cung ngược mang luồng.
+- Với mỗi chiều trên đường tăng $P$, rút $x=\min(\Delta,f(v,u))$ khỏi cung ngược trước, rồi đẩy $\Delta-x$ trên cung thuận. Vì $\Delta\le r(u,v)$ nên $\Delta-x\le c(u,v)-f(u,v)$.
+- Ghi chú cung gốc: `f/c` (ví dụ `2/5`), định dạng từng số bằng `"0.##"` với `CultureInfo.InvariantCulture` khi hiển thị. Mốc 0 chưa có ghi chú.
+- `FlowResult : RunResult` lưu `MaxFlow`, `SourceSide` (tập S) và `CutEdges` (các cung gốc từ S sang T kèm sức chứa). `GetSummary()` trả các giá trị này và tổng sức chứa lát cắt để đối chiếu với luồng cực đại.
+- Ánh xạ bước theo `HighlightedLine` (mỗi mục một bước, bỏ dòng lặp `1`):
+  - `0` Khởi tạo mỗi vòng: chỉ lần đầu đặt luồng bằng 0 và ghi `0/c`. Xóa tô cạnh, đặt mọi đỉnh về `Unvisited`, đổi cấu trúc thành `Hàng đợi (Queue)` chỉ chứa nguồn `Queued`.
+  - `2` Mỗi lần lấy một đỉnh: đỉnh trước sang `Finished`, đỉnh vừa lấy sang `Visiting`, gộp các lần thêm đỉnh mới (`Queued`). Dừng ngay khi đưa đích vào hàng đợi.
+  - `3` Nếu hàng đợi cạn mà chưa gặp đích, chuyển đỉnh cuối sang `Finished`. S gồm các đỉnh `Finished`, T gồm các đỉnh `Unvisited`. Hiện `ResultSummary`.
+  - `4` Tô `OnPath`, đổi cấu trúc thành `Đường tăng luồng` chứa dãy đỉnh từ nguồn đến đích và báo $\Delta$.
+  - `5` Cập nhật mọi ghi chú cung thay đổi trong cùng một bước. `Explanation` liệt kê các thay đổi và tổng luồng mới. Tổng luồng là biến cục bộ trong `Run`, không thêm vào `RunState`.
+- Các dòng mã giả (`0..5`):
+  - `0`: `Lần đầu đặt f = 0, F = 0. Mỗi vòng xóa bảng cha, đặt Q = [s] và tập đã thăm = {s}`
+  - `1`: `Lặp khi Q khác rỗng và chưa gặp t:`
+  - `2`: `    Lấy u ở đầu Q. Với mỗi v kề dư chưa thăm, đánh dấu v, ghi cha u, thêm v vào Q và dừng nếu v = t`
+  - `3`: `Nếu chưa gặp t, trả F và lát cắt với S là tập đỉnh đã thăm`
+  - `4`: `Truy vết từ t về s để dựng đường P, đặt Δ = min r(u,v) trên P`
+  - `5`: `Rút ngược rồi đẩy thuận trên P với lượng Δ, tăng F thêm Δ và quay lại dòng đầu`

@@ -70,6 +70,23 @@ internal sealed class StepRecorder
         Record(new VertexNoteChange(label, before, note));
     }
 
+    public void SetEdgeNote((string From, string To) edge, string? note)
+    {
+        ArgumentNullException.ThrowIfNull(edge.From);
+        ArgumentNullException.ThrowIfNull(edge.To);
+        if (!shadow.VertexStatuses.ContainsKey(edge.From) || !shadow.VertexStatuses.ContainsKey(edge.To))
+        {
+            throw new ArgumentException($"Không tìm thấy nhãn '{edge.From}' hoặc '{edge.To}'.", nameof(edge));
+        }
+        var before = shadow.EdgeNotes.GetValueOrDefault(edge);
+        if (before == note)
+        {
+            return;
+        }
+
+        Record(new EdgeNoteChange(edge, before, note));
+    }
+
     public void SetHighlightedEdge((string From, string To)? edge)
     {
         var before = shadow.HighlightedEdge;

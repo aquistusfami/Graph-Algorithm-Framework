@@ -82,6 +82,9 @@ package Core {
   class AStarAlgorithm {
     - pseudocode: Pseudocode
   }
+  class EdmondsKarpAlgorithm <<v1.3>> {
+    - pseudocode: Pseudocode
+  }
   class StepRecorder <<internal>> {
     - shadow: RunState
     - pending: List<StepChange>
@@ -93,6 +96,7 @@ package Core {
     + SetStructureName(name: string): void
     + SetStatus(label: string, status: VertexStatus): void
     + SetNote(label: string, note: string?): void
+    + SetEdgeNote(edge: (string From, string To), note: string?): void
     + SetHighlightedEdge(edge: (string, string)?): void
     + InsertAt(index: int, item: string): void
     + Enqueue(item: string): void
@@ -154,12 +158,14 @@ package Core {
   class RunState {
     - vertexStatuses: Dictionary<string, VertexStatus>
     - vertexNotes: Dictionary<string, string>
+    {field} - edgeNotes: Dictionary<(string From, string To), string>
     {field} - highlightedEdge: (from: string, to: string)?
     - structureName: string
     - structureContents: List<string>
 
     + VertexStatuses: IReadOnlyDictionary<string, VertexStatus>
     + VertexNotes: IReadOnlyDictionary<string, string>
+    {field} + EdgeNotes: IReadOnlyDictionary<(string From, string To), string> {readOnly}
     {field} + HighlightedEdge: (from: string, to: string)?
     + StructureName: string
     + StructureContents: IReadOnlyList<string>
@@ -168,6 +174,7 @@ package Core {
     ~ SetStructureName(name: string): void
     ~ SetVertexStatus(label: string, status: VertexStatus): void
     ~ SetVertexNote(label: string, note: string?): void
+    ~ SetEdgeNote(edge: (string From, string To), note: string?): void
     ~ SetHighlightedEdge(edge: (string, string)?): void
     ~ InsertItem(index: int, item: string): void
     ~ RemoveItemAt(index: int): void
@@ -216,6 +223,12 @@ package Core {
     + Found: bool {readOnly}
     + GetSummary(): string
   }
+  class FlowResult <<v1.3>> {
+    + MaxFlow: double {readOnly}
+    + SourceSide: IReadOnlyList<string> {readOnly}
+    {field} + CutEdges: IReadOnlyList<(string From, string To, double Capacity)> {readOnly}
+    + GetSummary(): string
+  }
   enum VertexStatus {
     Unvisited
     Queued
@@ -242,6 +255,13 @@ package Core {
     ~ Undo(state: RunState): void
   }
 
+  class EdgeNoteChange <<v1.3>> {
+    {field} - edge: (string From, string To)
+    - before: string?
+    - after: string?
+    ~ Apply(state: RunState): void
+    ~ Undo(state: RunState): void
+  }
   class VertexNoteChange {
     - label: string
     - before: string?
@@ -344,6 +364,7 @@ package Application {
     + Status: RunSessionStatus {readOnly}
     + VertexStatuses: IReadOnlyDictionary<string, VertexStatus> {readOnly}
     + VertexNotes: IReadOnlyDictionary<string, string> {readOnly}
+    {field} + EdgeNotes: IReadOnlyDictionary<(string From, string To), string> {readOnly}
     {field} + HighlightedEdge: (from: string, to: string)? {readOnly}
     + StructureName: string {readOnly}
     + StructureContents: IReadOnlyList<string> {readOnly}
@@ -414,9 +435,11 @@ BfsAlgorithm ..|> IGraphAlgorithm
 DfsAlgorithm ..|> IGraphAlgorithm
 DijkstraAlgorithm ..|> IGraphAlgorithm
 AStarAlgorithm ..|> IGraphAlgorithm
+EdmondsKarpAlgorithm ..|> IGraphAlgorithm
 
 TraversalResult --|> RunResult
 PathResult --|> RunResult
+FlowResult --|> RunResult
 
 RunSession ..> IReadOnlyGraph
 RunSession ..> RunParameters
@@ -447,9 +470,12 @@ DfsAlgorithm ..> GraphAdjacency
 DijkstraAlgorithm ..> StepRecorder
 DijkstraAlgorithm ..> GraphAdjacency
 AStarAlgorithm ..> StepRecorder
+EdmondsKarpAlgorithm ..> StepRecorder
+EdmondsKarpAlgorithm ..> FlowResult
 AStarAlgorithm ..> GraphAdjacency
 
 VertexNoteChange --|> StepChange
+EdgeNoteChange --|> StepChange
 VertexStatusChange --|> StepChange
 HighlightedEdgeChange --|> StepChange
 StructureItemChange --|> StepChange

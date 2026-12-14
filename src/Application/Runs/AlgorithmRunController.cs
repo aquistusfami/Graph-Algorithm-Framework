@@ -62,6 +62,7 @@ public sealed class AlgorithmRunController
                 status: currentSession.Status,
                 vertexStatuses: state.VertexStatuses,
                 vertexNotes: state.VertexNotes,
+                edgeNotes: state.EdgeNotes,
                 highlightedEdge: state.HighlightedEdge,
                 structureName: state.StructureName,
                 structureContents: state.StructureContents,

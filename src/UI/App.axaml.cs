@@ -56,7 +56,8 @@ public partial class App : global::Avalonia.Application
                 new BfsAlgorithm(),
                 new DfsAlgorithm(),
                 new DijkstraAlgorithm(),
-                new AStarAlgorithm()
+                new AStarAlgorithm(),
+                new EdmondsKarpAlgorithm()
             };
             var algorithmSelectionController = new AlgorithmSelectionController(algorithms);
             var runSessionController = new RunSessionController(runController);

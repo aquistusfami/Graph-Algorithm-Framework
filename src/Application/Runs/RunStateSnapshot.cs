@@ -9,6 +9,7 @@ public sealed class RunStateSnapshot
     public RunSessionStatus Status { get; }
     public IReadOnlyDictionary<string, VertexStatus> VertexStatuses { get; }
     public IReadOnlyDictionary<string, string> VertexNotes { get; }
+    public IReadOnlyDictionary<(string From, string To), string> EdgeNotes { get; }
     public (string From, string To)? HighlightedEdge { get; }
     public string StructureName { get; }
     public IReadOnlyList<string> StructureContents { get; }
@@ -23,6 +24,7 @@ public sealed class RunStateSnapshot
         RunSessionStatus status,
         IReadOnlyDictionary<string, VertexStatus> vertexStatuses,
         IReadOnlyDictionary<string, string> vertexNotes,
+        IReadOnlyDictionary<(string From, string To), string> edgeNotes,
         (string From, string To)? highlightedEdge,
         string structureName,
         IReadOnlyList<string> structureContents,
@@ -34,6 +36,7 @@ public sealed class RunStateSnapshot
     {
         ArgumentNullException.ThrowIfNull(vertexStatuses);
         ArgumentNullException.ThrowIfNull(vertexNotes);
+        ArgumentNullException.ThrowIfNull(edgeNotes);
         ArgumentNullException.ThrowIfNull(structureName);
         ArgumentNullException.ThrowIfNull(structureContents);
         ArgumentNullException.ThrowIfNull(pseudocodeLines);
@@ -44,6 +47,7 @@ public sealed class RunStateSnapshot
         Status = status;
         VertexStatuses = new Dictionary<string, VertexStatus>(vertexStatuses).AsReadOnly();
         VertexNotes = new Dictionary<string, string>(vertexNotes).AsReadOnly();
+        EdgeNotes = new Dictionary<(string From, string To), string>(edgeNotes).AsReadOnly();
         HighlightedEdge = highlightedEdge;
         StructureName = structureName;
         StructureContents = new List<string>(structureContents).AsReadOnly();

@@ -3,7 +3,7 @@ using GraphAlgorithmFramework.Core.Runs;
 
 namespace GraphAlgorithmFramework.Core.Algorithms;
 
-internal static class ShortestPathValidate
+internal static class NonNegativePathValidator
 {
     public static void ValidateInput(IReadOnlyGraph graph, RunParameters parameters)
     {

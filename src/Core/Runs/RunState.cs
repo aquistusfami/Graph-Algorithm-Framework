@@ -4,12 +4,14 @@ public sealed class RunState
 {
     private readonly Dictionary<string, VertexStatus> vertexStatuses = new();
     private readonly Dictionary<string, string> vertexNotes = new();
+    private readonly Dictionary<(string From, string To), string> edgeNotes = new();
     private (string From, string To)? highlightedEdge;
     private string structureName = string.Empty;
     private readonly List<string> structureContents = new();
 
     public IReadOnlyDictionary<string, VertexStatus> VertexStatuses { get; }
     public IReadOnlyDictionary<string, string> VertexNotes { get; }
+    public IReadOnlyDictionary<(string From, string To), string> EdgeNotes { get; }
     public (string From, string To)? HighlightedEdge => highlightedEdge;
     public string StructureName => structureName;
     public IReadOnlyList<string> StructureContents { get; }
@@ -32,6 +34,7 @@ public sealed class RunState
 
         VertexStatuses = vertexStatuses.AsReadOnly();
         VertexNotes = vertexNotes.AsReadOnly();
+        EdgeNotes = edgeNotes.AsReadOnly();
         StructureContents = structureContents.AsReadOnly();
     }
 
@@ -60,6 +63,20 @@ public sealed class RunState
         }
     }
 
+    internal void SetEdgeNote((string From, string To) edge, string? note)
+    {
+        EnsureVertexExists(edge.From, nameof(edge));
+        EnsureVertexExists(edge.To, nameof(edge));
+
+        if (note is null)
+        {
+            edgeNotes.Remove(edge);
+        }
+        else
+        {
+            edgeNotes[edge] = note;
+        }
+    }
     internal void SetHighlightedEdge((string From, string To)? edge)
     {
         if (edge is { } value)

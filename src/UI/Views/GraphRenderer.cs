@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Avalonia;
@@ -47,7 +48,8 @@ public static class GraphRenderer
         {
             var hasReverse = graph.IsDirected
                 && graph.Edges.Any(other => other.From == edge.To && other.To == edge.From);
-            DrawEdge(canvas, edge, graph.IsDirected, graph.IsWeighted, hasReverse,
+            var note = run?.EdgeNotes.GetValueOrDefault((edge.From.Label, edge.To.Label));
+            DrawEdge(canvas, edge, graph.IsDirected, graph.IsWeighted, hasReverse, note,
                 IsHighlighted(edge, graph.IsDirected, run?.HighlightedEdge));
         }
 
@@ -77,7 +79,7 @@ public static class GraphRenderer
             || (!isDirected && edge.From.Label == h.To && edge.To.Label == h.From);
     }
 
-    private static void DrawEdge(Canvas canvas, Edge edge, bool isDirected, bool isWeighted, bool hasReverse,
+    private static void DrawEdge(Canvas canvas, Edge edge, bool isDirected, bool isWeighted, bool hasReverse, string? note,
         bool isHighlighted)
     {
         var stroke = isHighlighted ? HighlightStroke : EdgeStroke;
@@ -128,9 +130,8 @@ public static class GraphRenderer
             });
         }
 
-        if (isWeighted)
+        if (note is not null || isWeighted)
         {
-            var middle = (start + end) / 2 + normal * WeightLabelOffset;
             var label = new Border
             {
                 Background = Brushes.White,
@@ -139,12 +140,21 @@ public static class GraphRenderer
                 IsHitTestVisible = false,
                 Child = new TextBlock
                 {
-                    Text = edge.Weight.ToString("0.##", CultureInfo.CurrentCulture),
+                    Text = note ?? edge.Weight.ToString("0.##", CultureInfo.CurrentCulture),
                     Foreground = Brushes.Black,
                     FontSize = 12
                 }
             };
             label.Measure(Size.Infinity);
+            // Chừa đủ chỗ theo pháp tuyến cho hai nhãn của cặp cung ngược chiều.
+            var offset = WeightLabelOffset;
+            if (hasReverse)
+            {
+                var size = label.DesiredSize;
+                var halfExtent = (Math.Abs(normal.X) * size.Width + Math.Abs(normal.Y) * size.Height) / 2;
+                offset = Math.Max(offset, halfExtent + 3);
+            }
+            var middle = (start + end) / 2 + normal * offset;
             Canvas.SetLeft(label, middle.X - label.DesiredSize.Width / 2);
             Canvas.SetTop(label, middle.Y - label.DesiredSize.Height / 2);
             canvas.Children.Add(label);
