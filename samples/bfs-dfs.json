@@ -1,0 +1,94 @@
+{
+  "name": "BFS và DFS từ A",
+  "isDirected": false,
+  "isWeighted": false,
+  "vertices": [
+    {
+      "label": "A",
+      "x": 100,
+      "y": 250
+    },
+    {
+      "label": "B",
+      "x": 280,
+      "y": 120
+    },
+    {
+      "label": "C",
+      "x": 280,
+      "y": 380
+    },
+    {
+      "label": "D",
+      "x": 460,
+      "y": 60
+    },
+    {
+      "label": "E",
+      "x": 460,
+      "y": 220
+    },
+    {
+      "label": "F",
+      "x": 460,
+      "y": 380
+    },
+    {
+      "label": "G",
+      "x": 640,
+      "y": 300
+    },
+    {
+      "label": "H",
+      "x": 820,
+      "y": 300
+    }
+  ],
+  "edges": [
+    {
+      "from": "A",
+      "to": "B",
+      "weight": 1
+    },
+    {
+      "from": "A",
+      "to": "C",
+      "weight": 1
+    },
+    {
+      "from": "B",
+      "to": "D",
+      "weight": 1
+    },
+    {
+      "from": "B",
+      "to": "E",
+      "weight": 1
+    },
+    {
+      "from": "D",
+      "to": "E",
+      "weight": 1
+    },
+    {
+      "from": "C",
+      "to": "F",
+      "weight": 1
+    },
+    {
+      "from": "E",
+      "to": "G",
+      "weight": 1
+    },
+    {
+      "from": "F",
+      "to": "G",
+      "weight": 1
+    },
+    {
+      "from": "G",
+      "to": "H",
+      "weight": 1
+    }
+  ]
+}

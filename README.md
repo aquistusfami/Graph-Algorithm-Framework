@@ -1,6 +1,6 @@
-# Graph Algorithm Framework · v1.1
+# Graph Algorithm Framework · v1.3
 
-Vẽ đồ thị và chạy **BFS, DFS, Dijkstra** từng bước hoặc tự động. Theo dõi màu đỉnh, dòng mã giả và lời giải thích ở mỗi bước.
+Vẽ đồ thị và chạy **BFS, DFS, Dijkstra, A-star, Edmonds-Karp (Ford-Fulkerson dùng BFS)** từng bước hoặc tự động. Theo dõi màu đỉnh, dòng mã giả và lời giải thích ở mỗi bước.
 
 ![Dijkstra ở bước 34/34 với các đỉnh A, B, D, F, G được tô tím trên đường đi ngắn nhất](docs/dijkstra.png)
 
@@ -23,9 +23,19 @@ Trên Linux, nếu gặp `Permission denied`, chạy `chmod +x GraphAlgorithmFra
 
 ## Chạy thử
 
-1. Chép [dijkstra.json](docs/dijkstra.json) vào **Thư mục dữ liệu** ghi trong tab **Lưu / mở**. Bấm **Làm mới**, chọn tệp rồi bấm **Mở tệp**.
-2. Trong tab **Chạy**, chọn **Dijkstra**, nguồn **A**, đích **G**. Bấm **Bắt đầu phiên chạy** rồi **Tự chạy** hoặc **Tiến**.
-3. Dùng **Lùi** để xem lại từng bước. Bấm **Dừng phiên** để sửa đồ thị hoặc thử BFS và DFS với một đỉnh nguồn.
+1. Chép các tệp trong thư mục [samples](samples) vào **Thư mục dữ liệu** ghi trong tab **Lưu / mở**. Bấm **Làm mới**, chọn tệp rồi bấm **Mở tệp**.
+2. Trong tab **Chạy**, chọn thuật toán, nguồn và đích theo bảng dưới. Bấm **Bắt đầu phiên chạy** rồi **Tự chạy** hoặc **Tiến**.
+3. Dùng **Lùi** để xem lại từng bước. Bấm **Dừng phiên** để sửa đồ thị hoặc thử thuật toán khác.
+
+| Tệp | Thuật toán | Nguồn → đích | Điều nên quan sát |
+| --- | --- | --- | --- |
+| `bfs-dfs.json` | BFS, rồi DFS | A | BFS duyệt theo tầng, DFS đi sâu theo nhánh B → D → E trước |
+| `dfs-co-huong.json` | DFS | A | Chu trình C → B → D → E → C; G không tới được nên giữ màu chưa xét |
+| `dijkstra.json` | Dijkstra | A → G | Đường A → B → D → F → G, tổng trọng số 8 |
+| `astar-luoi.json` | A*, rồi Dijkstra | B1 → B6 | A* đi gần như thẳng tới đích, Dijkstra loang ra cả lưới |
+| `astar-heuristic.json` | A* | S → G | Cạnh B–G rẻ mà dài kéo hệ số k xuống thấp; A* vẫn tìm đúng S → B → G, chi phí 3 |
+| `edmonds-karp.json` | Edmonds–Karp | s → t | Luồng cực đại 23, có cặp cung ngược chiều v1 ⇄ v2; tổng lát cắt cũng bằng 23 |
+| `edmonds-karp-rut-luong.json` | Edmonds–Karp | S → T | Lần tăng thứ hai đi ngược A → B để rút luồng; luồng cực đại 2 |
 
 Bạn cũng có thể tạo đồ thị trong tab **Soạn** và lưu thành tệp JSON ở tab **Lưu / mở**.
 

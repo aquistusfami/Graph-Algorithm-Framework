@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-version=1.1.1
+version=1.3
 app=GraphAlgorithmFramework
 exe=$app.UI
 mkdir -p dist
@@ -39,7 +39,8 @@ PLIST
   rm -f "$out"/*.pdb
   cp README.md "$root/"
   mkdir "$root/docs"
-  cp docs/dijkstra.{png,json} "$root/docs/"
+  cp docs/dijkstra.png "$root/docs/"
+  cp -r samples "$root/"
   cmp src/UI/config.json "$out/config.json"
   if [[ $rid == win-* ]]; then
     test -s "$out/$exe.exe"

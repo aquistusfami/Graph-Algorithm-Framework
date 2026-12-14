@@ -31,7 +31,7 @@
                 <TextBlock Text="Đồ thị" FontSize="26" FontWeight="SemiBold" />
                 <TextBlock Classes="secondary" Text="Không gian soạn, lưu và mở đồ thị" />
             </StackPanel>
-            <TextBlock Grid.Column="1" Text="v1.1" Classes="secondary"
+            <TextBlock Grid.Column="1" Text="v1.3" Classes="secondary"
                        VerticalAlignment="Center" />
         </Grid>
 

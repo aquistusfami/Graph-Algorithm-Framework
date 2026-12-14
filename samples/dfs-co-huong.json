@@ -1,0 +1,84 @@
+{
+  "name": "DFS trên đồ thị có hướng",
+  "isDirected": true,
+  "isWeighted": false,
+  "vertices": [
+    {
+      "label": "A",
+      "x": 100,
+      "y": 200
+    },
+    {
+      "label": "B",
+      "x": 300,
+      "y": 100
+    },
+    {
+      "label": "C",
+      "x": 300,
+      "y": 320
+    },
+    {
+      "label": "D",
+      "x": 520,
+      "y": 100
+    },
+    {
+      "label": "E",
+      "x": 520,
+      "y": 320
+    },
+    {
+      "label": "F",
+      "x": 740,
+      "y": 200
+    },
+    {
+      "label": "G",
+      "x": 740,
+      "y": 380
+    }
+  ],
+  "edges": [
+    {
+      "from": "A",
+      "to": "B",
+      "weight": 1
+    },
+    {
+      "from": "A",
+      "to": "C",
+      "weight": 1
+    },
+    {
+      "from": "B",
+      "to": "D",
+      "weight": 1
+    },
+    {
+      "from": "C",
+      "to": "B",
+      "weight": 1
+    },
+    {
+      "from": "D",
+      "to": "E",
+      "weight": 1
+    },
+    {
+      "from": "E",
+      "to": "C",
+      "weight": 1
+    },
+    {
+      "from": "D",
+      "to": "F",
+      "weight": 1
+    },
+    {
+      "from": "G",
+      "to": "F",
+      "weight": 1
+    }
+  ]
+}

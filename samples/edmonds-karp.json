@@ -1,0 +1,89 @@
+{
+  "name": "Luồng cực đại từ s đến t",
+  "isDirected": true,
+  "isWeighted": true,
+  "vertices": [
+    {
+      "label": "s",
+      "x": 80,
+      "y": 250
+    },
+    {
+      "label": "v1",
+      "x": 300,
+      "y": 110
+    },
+    {
+      "label": "v2",
+      "x": 300,
+      "y": 390
+    },
+    {
+      "label": "v3",
+      "x": 560,
+      "y": 110
+    },
+    {
+      "label": "v4",
+      "x": 560,
+      "y": 390
+    },
+    {
+      "label": "t",
+      "x": 780,
+      "y": 250
+    }
+  ],
+  "edges": [
+    {
+      "from": "s",
+      "to": "v1",
+      "weight": 16
+    },
+    {
+      "from": "s",
+      "to": "v2",
+      "weight": 13
+    },
+    {
+      "from": "v1",
+      "to": "v2",
+      "weight": 10
+    },
+    {
+      "from": "v2",
+      "to": "v1",
+      "weight": 4
+    },
+    {
+      "from": "v1",
+      "to": "v3",
+      "weight": 12
+    },
+    {
+      "from": "v3",
+      "to": "v2",
+      "weight": 9
+    },
+    {
+      "from": "v2",
+      "to": "v4",
+      "weight": 14
+    },
+    {
+      "from": "v4",
+      "to": "v3",
+      "weight": 7
+    },
+    {
+      "from": "v3",
+      "to": "t",
+      "weight": 20
+    },
+    {
+      "from": "v4",
+      "to": "t",
+      "weight": 4
+    }
+  ]
+}

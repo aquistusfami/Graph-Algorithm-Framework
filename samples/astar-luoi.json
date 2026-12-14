@@ -1,0 +1,234 @@
+{
+  "name": "A* trên lưới, từ B1 đến B6",
+  "isDirected": false,
+  "isWeighted": true,
+  "vertices": [
+    {
+      "label": "A1",
+      "x": 100,
+      "y": 100
+    },
+    {
+      "label": "A2",
+      "x": 230,
+      "y": 100
+    },
+    {
+      "label": "A3",
+      "x": 360,
+      "y": 100
+    },
+    {
+      "label": "A4",
+      "x": 490,
+      "y": 100
+    },
+    {
+      "label": "A5",
+      "x": 620,
+      "y": 100
+    },
+    {
+      "label": "A6",
+      "x": 750,
+      "y": 100
+    },
+    {
+      "label": "B1",
+      "x": 100,
+      "y": 230
+    },
+    {
+      "label": "B2",
+      "x": 230,
+      "y": 230
+    },
+    {
+      "label": "B3",
+      "x": 360,
+      "y": 230
+    },
+    {
+      "label": "B4",
+      "x": 490,
+      "y": 230
+    },
+    {
+      "label": "B5",
+      "x": 620,
+      "y": 230
+    },
+    {
+      "label": "B6",
+      "x": 750,
+      "y": 230
+    },
+    {
+      "label": "C1",
+      "x": 100,
+      "y": 360
+    },
+    {
+      "label": "C2",
+      "x": 230,
+      "y": 360
+    },
+    {
+      "label": "C3",
+      "x": 360,
+      "y": 360
+    },
+    {
+      "label": "C4",
+      "x": 490,
+      "y": 360
+    },
+    {
+      "label": "C5",
+      "x": 620,
+      "y": 360
+    },
+    {
+      "label": "C6",
+      "x": 750,
+      "y": 360
+    }
+  ],
+  "edges": [
+    {
+      "from": "A1",
+      "to": "A2",
+      "weight": 1
+    },
+    {
+      "from": "A1",
+      "to": "B1",
+      "weight": 1
+    },
+    {
+      "from": "A2",
+      "to": "A3",
+      "weight": 1
+    },
+    {
+      "from": "A2",
+      "to": "B2",
+      "weight": 1
+    },
+    {
+      "from": "A3",
+      "to": "A4",
+      "weight": 1
+    },
+    {
+      "from": "A3",
+      "to": "B3",
+      "weight": 1
+    },
+    {
+      "from": "A4",
+      "to": "A5",
+      "weight": 1
+    },
+    {
+      "from": "A4",
+      "to": "B4",
+      "weight": 1
+    },
+    {
+      "from": "A5",
+      "to": "A6",
+      "weight": 1
+    },
+    {
+      "from": "A5",
+      "to": "B5",
+      "weight": 1
+    },
+    {
+      "from": "A6",
+      "to": "B6",
+      "weight": 1
+    },
+    {
+      "from": "B1",
+      "to": "B2",
+      "weight": 1
+    },
+    {
+      "from": "B1",
+      "to": "C1",
+      "weight": 1
+    },
+    {
+      "from": "B2",
+      "to": "B3",
+      "weight": 1
+    },
+    {
+      "from": "B2",
+      "to": "C2",
+      "weight": 1
+    },
+    {
+      "from": "B3",
+      "to": "B4",
+      "weight": 1
+    },
+    {
+      "from": "B3",
+      "to": "C3",
+      "weight": 1
+    },
+    {
+      "from": "B4",
+      "to": "B5",
+      "weight": 1
+    },
+    {
+      "from": "B4",
+      "to": "C4",
+      "weight": 1
+    },
+    {
+      "from": "B5",
+      "to": "B6",
+      "weight": 1
+    },
+    {
+      "from": "B5",
+      "to": "C5",
+      "weight": 1
+    },
+    {
+      "from": "B6",
+      "to": "C6",
+      "weight": 1
+    },
+    {
+      "from": "C1",
+      "to": "C2",
+      "weight": 1
+    },
+    {
+      "from": "C2",
+      "to": "C3",
+      "weight": 1
+    },
+    {
+      "from": "C3",
+      "to": "C4",
+      "weight": 1
+    },
+    {
+      "from": "C4",
+      "to": "C5",
+      "weight": 1
+    },
+    {
+      "from": "C5",
+      "to": "C6",
+      "weight": 1
+    }
+  ]
+}
