@@ -66,4 +66,21 @@ public sealed class AStarAlgorithmTests
         Assert.Equal(3, result.TotalWeight);
         Assert.DoesNotContain(outcome.Steps, line => line.Explanation.Contains("NaN"));
     }
+
+    [Fact]
+    public void ValidateInput_RejectsNegativeWeight()
+    {
+        // Given
+        var graph = new Graph("Tày", isDirected: true, isWeighted: true);
+        graph.AddVertex("A", 0, 0);
+        graph.AddVertex("B", 1, 1);
+        graph.AddEdge("A", "B", -1);
+        var astar = new AStarAlgorithm();
+        // When
+
+        // Then
+        Assert.Throws<RunRuleException>(
+            () => astar.ValidateInput(graph, new RunParameters("A", "B"))
+        );
+    }
 }
